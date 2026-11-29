@@ -1,0 +1,103 @@
+\chapter{Wstęp}
+\label{ch:wstep}
+
+\section{Problem błędnych etykiet w danych}
+\label{sec:problem}
+
+Głębokie sieci neuronowe stały się podstawowym narzędziem klasyfikacji obrazów. Ich skuteczność opiera się
+na uczeniu nadzorowanym: model ogląda tysiące lub miliony przykładów opisanych etykietami i dopasowuje swoje
+parametry tak, aby przewidywać te etykiety jak najdokładniej. Klasyczne sformułowanie tego zadania zakłada
+milcząco, że etykiety są poprawne. W praktyce założenie to rzadko jest spełnione.
+
+Etykiety dużych zbiorów danych powstają zazwyczaj w procesie, który z natury jest omylny. Opisują je
+pracownicy platform crowdsourcingowych, często bez specjalistycznej wiedzy i pod presją czasu; tworzą je
+automatycznie wcześniejsze modele lub reguły oparte na metadanych (np. tekst otaczający obraz na stronie
+internetowej); nawet eksperci nie zgadzają się ze sobą w przypadkach trudnych. Skala zjawiska jest znacząca.
+W zbiorze ANIMAL-10N, zebranym z internetu i opisanym przez ludzi, około 8\% etykiet zbioru uczącego jest
+błędnych~\cite{song2019selfie}. Ponowne opisanie zbioru CIFAR-10 przez ludzi w ramach projektu CIFAR-10N dało
+od 9,03\% błędów dla etykiet uzgodnionych głosowaniem większościowym do 40,21\% w wariancie, w którym
+wybierano najgorszą z trzech odpowiedzi~\cite{wei2022}.
+
+Błędy etykiet nie są przy tym rozłożone losowo. Człowiek, który opisuje zdjęcie, rzadko pomyli kota
+z ciężarówką, ale łatwo pomyli go z rysiem, a wilka z kojotem. Pomyłki koncentrują się zatem w parach lub
+grupach podobnych klas i częściej dotyczą zdjęć trudnych: nieostrych, ciemnych, przedstawiających zwierzę
+z nietypowej perspektywy. Taki szum zależy jednocześnie od prawdziwej klasy i od samego obrazu, co
+w taksonomii Frénaya i Verleysena odpowiada najtrudniejszej kategorii szumu, określanej jako NNAR
+(\emph{noisy not at random})~\cite{frenay2014}.
+
+Konsekwencje błędnych etykiet dla uczenia głębokich sieci są poważne. Sieci o dużej pojemności potrafią
+dopasować się do dowolnych etykiet, nawet całkowicie losowych~\cite{zhang2017}. W trakcie długiego treningu
+,,zapamiętują'' więc również błędne przykłady, co pogarsza ich działanie na nowych, poprawnie opisanych
+danych~\cite{arpit2017}. Standardowa funkcja straty, entropia krzyżowa, traktuje każdą etykietę jako pewną
+i karze model za każdą rozbieżność z nią z jednakową siłą, niezależnie od tego, czy pomyłka jest
+wiarygodna (kot opisany jako ryś), czy absurdalna (kot opisany jako ciężarówka).
+
+Badania nad uczeniem z błędnymi etykietami zaowocowały wieloma metodami: od odpornych funkcji straty, przez
+korekcję straty z użyciem macierzy przejść między klasami, po selekcję przykładów uznanych za
+czyste~\cite{song2023}. Osobną grupę stanowią modele heteroskedastyczne, które nie próbują odrzucać błędnych
+przykładów, lecz wprost modelują niepewność etykiety zależną od obrazu. Collier i~in.~\cite{collier2021}
+zaproponowali warstwę wyjściową, która dodatkowo modeluje \emph{korelacje} między klasami, czyli uczy się,
+które klasy bywają ze sobą mylone dla danego obrazu. Metoda, nazywana w dalszej części pracy HET, została
+oceniona na zbiorach liczących od miliona do setek milionów obrazów i tysiące klas. Jej zachowanie w małej
+skali, przy kilku czy kilkunastu klasach i znanej strukturze szumu, nie było w oryginalnej pracy badane.
+Tę lukę wypełnia niniejsza praca.
+
+\section{Cel i zakres pracy}
+\label{sec:cel}
+
+Celem pracy jest implementacja heteroskedastycznej warstwy wyjściowej HET~\cite{collier2021} oraz
+sprawdzenie, czy sieć, która uczy się, gdzie w danych występują pomyłki etykiet, klasyfikuje obrazy lepiej
+niż sieć standardowa, gdy część etykiet zbioru uczącego jest błędna. Praca ma charakter weryfikacji metody:
+za wartościowy uznaje się każdy rzetelnie uzyskany wynik, także taki, w którym przewaga metody okazuje się
+niewielka lub nieistotna statystycznie.
+
+Postawiono następujące pytania badawcze:
+\begin{enumerate}
+  \item Czy HET osiąga wyższą dokładność na czystym zbiorze testowym niż sieć uczona standardową entropią
+        krzyżową?
+  \item Czy przewidywania HET są lepiej skalibrowane, tzn.\ czy deklarowana pewność modelu lepiej odpowiada
+        rzeczywistej częstości poprawnych odpowiedzi?
+  \item Czy HET samodzielnie odnajduje pary klas, które są ze sobą mylone w etykietach?
+  \item Czy modelowanie korelacji między klasami daje korzyść ponad samo modelowanie niezależnego rozrzutu
+        ocen każdej klasy? W oryginalnej pracy przewaga ta była najmniejsza spośród raportowanych i wyniosła
+        0,6 punktu procentowego na zbiorze ImageNet~\cite{collier2021}.
+  \item Czy na podstawie przewidywań modelu można wskazać przykłady z błędną etykietą?
+\end{enumerate}
+
+Zakres pracy obejmuje:
+\begin{itemize}
+  \item własną implementację warstwy HET w bibliotece PyTorch wraz z testami jednostkowymi;
+  \item porównanie z trzema metodami odniesienia: standardową entropią krzyżową, wygładzaniem etykiet
+        (\emph{label smoothing}) oraz wariantem HET bez korelacji (HET-diag), który pozwala wyizolować
+        wkład samych korelacji;
+  \item eksperyment kontrolowany na zbiorze MNIST~\cite{lecun1998}, w którym szum etykiet jest wprowadzany
+        sztucznie, a więc znana jest zarówno jego siła, jak i struktura (pary klas, szum zależny od obrazu,
+        szum symetryczny jako kontrola negatywna);
+  \item eksperyment na zbiorze ANIMAL-10N~\cite{song2019selfie}, zawierającym rzeczywisty szum etykiet
+        nadanych przez ludzi, w wersji oryginalnej oraz z dodatkowym, sztucznie wprowadzonym szumem
+        w parach klas;
+  \item analizę wpływu ustawień metody (liczby czynników kowariancji, temperatury) oraz analizę
+        korelacji i pomyłek wykrytych przez model.
+\end{itemize}
+% TODO: zdecydować, czy eksperyment na zdjęciach z fotopułapek (Multispecies Campus UJ) wchodzi do pracy;
+% jeśli tak, dopisać go do zakresu i do rozdziału 6.
+
+Wszystkie sieci są uczone od zera na pojedynczej karcie graficznej, bez modeli wstępnie wytrenowanych.
+Każda konfiguracja jest uruchamiana z trzema różnymi ziarnami losowości, a jako przewagę jednej metody nad
+drugą traktuje się wyłącznie różnicę większą niż około dwa odchylenia standardowe.
+
+\section{Układ pracy}
+\label{sec:uklad}
+
+Rozdział~\ref{ch:podstawy} wprowadza podstawy teoretyczne: budowę i uczenie sieci splotowych, funkcję
+softmax i entropię krzyżową, rodzaje niepewności w modelach, klasyfikację szumu etykiet, zjawisko
+zapamiętywania błędnych etykiet oraz narzędzia matematyczne potrzebne do opisu metody HET.
+Rozdział~\ref{ch:metody} przedstawia przegląd metod uczenia z błędnymi etykietami według podziału na pięć grup
+zaproponowanego przez Songa i~in.~\cite{song2023} i umieszcza na tym tle modele heteroskedastyczne.
+Rozdział~\ref{ch:het} szczegółowo opisuje metodę HET: model probabilistyczny, postać macierzy kowariancji,
+szacowanie prawdopodobieństw metodą Monte Carlo, rolę temperatury, koszt obliczeniowy oraz sposób
+odczytywania struktury pomyłek. Rozdział~\ref{ch:implementacja} opisuje implementację, sposób wprowadzania
+szumu do danych i weryfikację poprawności kodu. Rozdział~\ref{ch:eksperymenty} zawiera metodykę i wyniki
+eksperymentów na zbiorach MNIST i ANIMAL-10N. Rozdział~\ref{ch:dyskusja} porównuje uzyskane wyniki
+z oryginalnym artykułem i omawia ograniczenia pracy. Rozdział~\ref{ch:podsumowanie} podsumowuje pracę
+i wskazuje kierunki dalszych badań.

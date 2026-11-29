@@ -1,0 +1,37 @@
+% Praca inżynierska — kompilacja: latexmk -pdf main.tex  (pdflatex + biber)
+\documentclass[12pt, a4paper, oneside, openany]{report}
+\usepackage{aghpraca}
+\addbibresource{bibliografia.bib}
+
+\tytul{Modelowanie skorelowanego, zależnego od wejścia szumu etykiet w~klasyfikacji obrazów za pomocą
+  heteroskedastycznej warstwy wyjściowej}
+\tytulang{Modelling correlated, input-dependent label noise in image classification with
+  a~heteroscedastic output layer}
+\autor{\todo{imię i nazwisko}}
+\promotor{\todo{tytuł, imię i nazwisko promotora}}
+\wydzial{Wydział Informatyki, Elektroniki i Telekomunikacji} % TODO: sprawdzić aktualną nazwę wydziału
+\kierunek{Telekomunikacja}                                     % TODO: sprawdzić nazwę kierunku
+\rok{2027}
+
+\begin{document}
+
+\stronatytulowa
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+\tableofcontents
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{rozdzialy/01_wstep}
+\input{rozdzialy/02_podstawy}
+\input{rozdzialy/03_metody_szum}
+\input{rozdzialy/04_het}
+\input{rozdzialy/05_implementacja}
+\input{rozdzialy/06_eksperymenty}
+\input{rozdzialy/07_dyskusja}
+\input{rozdzialy/08_podsumowanie}
+
+\printbibliography[heading=bibintoc, title={Bibliografia}]
+
+\end{document}

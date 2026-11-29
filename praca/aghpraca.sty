@@ -1,0 +1,107 @@
+% Layout of an AGH engineering thesis (Akademia Górniczo-Hutnicza im. Stanisława Staszica w Krakowie).
+% Not an official faculty class: A4, binding margin, Times-like font, 1.5 line spacing, numbered
+% chapters, numeric bibliography. Check the title page against the current dean's office requirements.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{aghpraca}[2026/11/30 AGH thesis layout]
+
+% ---------------------------------------------------------------- language and fonts
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[polish]{babel}
+\RequirePackage{amsmath, amsthm}       % must precede newtxmath (\openbox clash)
+\RequirePackage{newtxtext,newtxmath}
+\RequirePackage{microtype}
+\RequirePackage{icomma}               % 0{,}5 written as 0,5 in math mode
+\RequirePackage[autostyle]{csquotes}  % \enquote{...} -> „...”
+
+% ---------------------------------------------------------------- page layout
+\RequirePackage[a4paper, inner=3.5cm, outer=2.5cm, top=2.5cm, bottom=2.5cm, headheight=15pt]{geometry}
+\RequirePackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\RequirePackage{indentfirst}          % Polish convention: indent the first paragraph too
+
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------------------------------------------------------------- headings
+\RequirePackage{titlesec}
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter.}{0.6em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{1.2em}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.6em}{}
+
+% ---------------------------------------------------------------- math, figures, tables
+\RequirePackage{bm}
+\RequirePackage{graphicx}
+\graphicspath{{rysunki/}{../results/figures/}}  % experiment plots are taken directly from the repo
+\RequirePackage{booktabs, multirow, array}
+\RequirePackage[font=small, labelfont=bf, labelsep=period]{caption}
+\RequirePackage[output-decimal-marker={,}, group-separator={\,}]{siunitx}
+\RequirePackage{xcolor}
+\RequirePackage{enumitem}
+\setlist{itemsep=0.2em, topsep=0.4em}
+
+\newtheorem{definicja}{Definicja}[chapter]
+\newtheorem{przyklad}{Przykład}[chapter]
+
+% Notation used throughout the thesis
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\ytrue}{y}
+\newcommand{\ynoisy}{\tilde{y}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\logsumexp}{\operatorname{logsumexp}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% Visible reminders while writing; \renewcommand{\todo}[1]{} hides them in the final version
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+% ---------------------------------------------------------------- bibliography
+\RequirePackage[backend=biber, style=numeric-comp, sorting=none, maxbibnames=6, giveninits=true]{biblatex}
+
+% ---------------------------------------------------------------- links (load last)
+\RequirePackage[hidelinks, pdfusetitle]{hyperref}
+\RequirePackage{bookmark}
+
+% ---------------------------------------------------------------- title page
+\newcommand{\tytul}[1]{\def\@tytul{#1}}
+\newcommand{\tytulang}[1]{\def\@tytulang{#1}}
+\newcommand{\autor}[1]{\def\@autor{#1}}
+\newcommand{\promotor}[1]{\def\@promotor{#1}}
+\newcommand{\wydzial}[1]{\def\@wydzial{#1}}
+\newcommand{\kierunek}[1]{\def\@kierunek{#1}}
+\newcommand{\rok}[1]{\def\@rok{#1}}
+
+\newcommand{\stronatytulowa}{%
+  \begin{titlepage}
+    \begin{center}
+      \singlespacing
+      {\large\bfseries AKADEMIA GÓRNICZO-HUTNICZA\\IM. STANISŁAWA STASZICA W KRAKOWIE\par}
+      \vspace{0.8em}
+      {\large \@wydzial\par}
+      \vspace{3cm}
+      {\large PRACA DYPLOMOWA INŻYNIERSKA\par}
+      \vspace{1.5cm}
+      {\LARGE\bfseries \@tytul\par}
+      \vspace{1em}
+      {\large\itshape \@tytulang\par}
+      \vfill
+      \begin{tabular}{@{}ll@{}}
+        Autor: & \@autor \\
+        Kierunek studiów: & \@kierunek \\
+        Opiekun pracy: & \@promotor \\
+      \end{tabular}
+      \vspace{2.5cm}
+
+      {\large Kraków, \@rok\par}
+    \end{center}
+  \end{titlepage}
+}
