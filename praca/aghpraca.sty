@@ -9,7 +9,7 @@
 \RequirePackage[utf8]{inputenc}
 \RequirePackage[polish]{babel}
 \RequirePackage{amsmath, amsthm}       % must precede newtxmath (\openbox clash)
-\RequirePackage{newtxtext,newtxmath}
+\RequirePackage{newtxtext,newtxmath}  % sans serif = TeX Gyre Heros (Arial-like), used on the title page
 \RequirePackage{microtype}
 \RequirePackage{icomma}               % 0{,}5 written as 0,5 in math mode
 \RequirePackage[autostyle]{csquotes}  % \enquote{...} -> „...”
@@ -79,29 +79,38 @@
 \newcommand{\wydzial}[1]{\def\@wydzial{#1}}
 \newcommand{\kierunek}[1]{\def\@kierunek{#1}}
 \newcommand{\rok}[1]{\def\@rok{#1}}
+\newcommand{\instytut}[1]{\def\@instytut{#1}}
+\newcommand{\rodzajpracy}[1]{\def\@rodzajpracy{#1}}
+\rodzajpracy{Projekt dyplomowy}  % I-stopień template: "Projekt dyplomowy" (not "Praca dyplomowa")
 
 \newcommand{\stronatytulowa}{%
+  % Layout follows the official AGH template "Strona-tytulowa-I-stopien.doc" (Arial-like sans serif)
   \begin{titlepage}
+    \sffamily\singlespacing
     \begin{center}
-      \singlespacing
-      {\large\bfseries AKADEMIA GÓRNICZO-HUTNICZA\\IM. STANISŁAWA STASZICA W KRAKOWIE\par}
-      \vspace{0.8em}
-      {\large \@wydzial\par}
-      \vspace{3cm}
-      {\large PRACA DYPLOMOWA INŻYNIERSKA\par}
-      \vspace{1.5cm}
-      {\LARGE\bfseries \@tytul\par}
-      \vspace{1em}
-      {\large\itshape \@tytulang\par}
-      \vfill
-      \begin{tabular}{@{}ll@{}}
-        Autor: & \@autor \\
-        Kierunek studiów: & \@kierunek \\
-        Opiekun pracy: & \@promotor \\
-      \end{tabular}
-      \vspace{2.5cm}
-
-      {\large Kraków, \@rok\par}
+      \includegraphics[width=13cm]{agh_logo}\par
+      \vspace{0.3em}
+      {\fontsize{11}{13}\selectfont\bfseries\MakeUppercase{\@wydzial}\par}
+      \vspace{1.2em}
+      {\fontsize{11}{13}\selectfont\MakeUppercase{\@instytut}\par}
+      \vspace{2.2cm}
+      {\fontsize{18}{22}\selectfont \@rodzajpracy\par}
+      \vspace{1.2cm}
+      {\fontsize{15}{19}\selectfont\itshape \@tytul\par}
+      \vspace{0.4em}
+      {\fontsize{15}{19}\selectfont\itshape \@tytulang\par}
     \end{center}
+    \vfill
+    {\fontsize{11}{13}\selectfont
+    \begin{tabular}{@{}p{5.5cm}@{}l@{}}
+      Autor: & \@autor \\
+      Kierunek studiów: & \@kierunek \\
+      Opiekun pracy: & \@promotor \\
+    \end{tabular}\par}
+    \vspace{1.5cm}
+    \begin{center}
+      {\fontsize{11}{13}\selectfont Kraków, \@rok\par}
+    \end{center}
+    \vspace{2cm}
   \end{titlepage}
 }

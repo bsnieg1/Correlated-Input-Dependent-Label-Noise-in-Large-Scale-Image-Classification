@@ -1,19 +1,23 @@
 \chapter{Wstęp}
 \label{ch:wstep}
 
+Rozdział przedstawia problem, którego dotyczy praca, czyli uczenie klasyfikatorów obrazów na danych
+zawierających błędne etykiety. Na tym tle sformułowano cel pracy, pytania badawcze i zakres przeprowadzonych
+eksperymentów. Rozdział kończy opis układu dalszej części pracy.
+
 \section{Problem błędnych etykiet w danych}
 \label{sec:problem}
 
 Głębokie sieci neuronowe stały się podstawowym narzędziem klasyfikacji obrazów. Ich skuteczność opiera się
 na uczeniu nadzorowanym: model ogląda tysiące lub miliony przykładów opisanych etykietami i dopasowuje swoje
-parametry tak, aby przewidywać te etykiety jak najdokładniej. Podejście to zakłada, że etykiety w danych treningowych są poprawne. W praktyce osoba ucząca model musi uwzględnić, że część z tych etykiet będzie błędna.
+parametry tak, aby przewidywać te etykiety jak najdokładniej. Podejście to zakłada, że etykiety w zbiorze uczącym są poprawne. W praktyce osoba ucząca model musi uwzględnić, że część z tych etykiet będzie błędna.
 
 Etykiety dużych zbiorów danych powstają zazwyczaj w procesie, który z natury jest omylny. Opisują je
-pracownicy platform crowdsourcingowych, często bez specjalistycznej wiedzy i pod presją czasu; tworzą je
+pracownicy platform zlecających drobne zadania wielu osobom przez internet (ang.\ \emph{crowdsourcing}), często bez specjalistycznej wiedzy i pod presją czasu; tworzą je
 automatycznie wcześniejsze modele lub reguły oparte na metadanych (np. tekst otaczający obraz na stronie
 internetowej); nawet eksperci nie zgadzają się ze sobą w mniej oczywistych przypadkach. Skala zjawiska w zależności od zbioru może być znacząca.
 W zbiorze ANIMAL-10N, zebranym z internetu i opisanym przez ludzi, około 8\% etykiet zbioru uczącego jest
-błędnych~\cite{song2019selfie}. Ponowne opisanie zbioru CIFAR-10 przez ludzi w ramach projektu CIFAR-10N dało
+błędnych~\cite{song2019selfie}. Ponowne opisanie zbioru CIFAR-10 (ang.\ \emph{Canadian Institute for Advanced Research}) przez ludzi w ramach projektu CIFAR-10N dało
 od 9,03\% błędów dla etykiet uzgodnionych głosowaniem większościowym do 40,21\% w wariancie, w którym
 wybierano najgorszą z trzech odpowiedzi~\cite{wei2022}.
 
@@ -22,7 +26,7 @@ z ciężarówką, ale łatwo pomyli go z rysiem, a wilka z kojotem. Pomyłki kon
 grupach podobnych klas i częściej dotyczą zdjęć trudnych: nieostrych, ciemnych, przedstawiających zwierzę
 z nietypowej perspektywy. Taki szum zależy jednocześnie od prawdziwej klasy i od samego obrazu, co
 w taksonomii Frénaya i Verleysena odpowiada najtrudniejszej kategorii szumu, określanej jako NNAR
-(\emph{noisy not at random})~\cite{frenay2014}.
+(ang.\ \emph{noisy not at random})~\cite{frenay2014}.
 
 Konsekwencje błędnych etykiet dla uczenia głębokich sieci są poważne. Sieci o dużej pojemności potrafią
 dopasować się do dowolnych etykiet, nawet całkowicie losowych~\cite{zhang2017}. W trakcie długiego treningu
@@ -36,7 +40,7 @@ korekcję straty z użyciem macierzy przejść między klasami, po selekcję prz
 czyste~\cite{song2023}. Osobną grupę stanowią modele heteroskedastyczne, które nie próbują odrzucać błędnych
 przykładów, lecz wprost modelują niepewność etykiety zależną od obrazu. Collier i~in.~\cite{collier2021}
 zaproponowali warstwę wyjściową, która dodatkowo modeluje \emph{korelacje} między klasami, czyli uczy się,
-które klasy bywają ze sobą mylone dla danego obrazu. Metoda, nazywana w dalszej części pracy HET, została
+które klasy bywają ze sobą mylone dla danego obrazu. Metoda, nazywana w dalszej części pracy HET (od ang.\ \emph{heteroscedastic}), została
 oceniona na zbiorach liczących od miliona do setek milionów obrazów i tysiące klas. Jej zachowanie w małej
 skali, przy kilku czy kilkunastu klasach i znanej strukturze szumu, nie było w oryginalnej pracy badane.
 Tę lukę wypełnia niniejsza praca.
@@ -67,9 +71,9 @@ Zakres pracy obejmuje:
 \begin{itemize}
   \item własną implementację warstwy HET w bibliotece PyTorch wraz z testami;
   \item porównanie z trzema metodami odniesienia: standardową entropią krzyżową, wygładzaniem etykiet
-        (\emph{label smoothing}) oraz wariantem HET bez korelacji (HET-diag), który pozwala wyizolować
+        (ang.\ \emph{label smoothing}) oraz wariantem HET bez korelacji, z diagonalną macierzą kowariancji (HET-diag), który pozwala wyizolować
         wkład samych korelacji;
-  \item eksperyment kontrolowany na zbiorze MNIST~\cite{lecun1998}, w którym szum etykiet jest wprowadzany
+  \item eksperyment kontrolowany na zbiorze MNIST (ang.\ \emph{Modified National Institute of Standards and Technology})~\cite{lecun1998}, w którym szum etykiet jest wprowadzany
         sztucznie, a więc znana jest zarówno jego siła, jak i struktura (pary klas, szum zależny od obrazu,
         szum symetryczny jako kontrola negatywna);
   \item eksperyment na zbiorze ANIMAL-10N~\cite{song2019selfie}, zawierającym rzeczywisty szum etykiet
@@ -93,6 +97,7 @@ softmax i entropię krzyżową, rodzaje niepewności w modelach, klasyfikację s
 zapamiętywania błędnych etykiet oraz narzędzia matematyczne potrzebne do opisu metody HET.
 Rozdział~\ref{ch:metody} przedstawia przegląd metod uczenia z błędnymi etykietami według podziału na pięć grup
 zaproponowanego przez Songa i~in.~\cite{song2023} i umieszcza na tym tle modele heteroskedastyczne.
+
 Rozdział~\ref{ch:het} szczegółowo opisuje metodę HET: model probabilistyczny, postać macierzy kowariancji,
 szacowanie prawdopodobieństw metodą Monte Carlo, rolę temperatury, koszt obliczeniowy oraz sposób
 odczytywania struktury pomyłek. Rozdział~\ref{ch:implementacja} opisuje implementację, sposób wprowadzania

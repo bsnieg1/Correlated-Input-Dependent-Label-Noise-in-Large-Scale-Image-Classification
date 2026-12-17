@@ -12,6 +12,11 @@ matematyczne potrzebne do opisu metody HET w rozdziale~\ref{ch:het} (podrozdzia�
 \section{Sieci neuronowe w klasyfikacji obrazów}
 \label{sec:sieci}
 
+Podrozdział przedstawia formalne sformułowanie zadania klasyfikacji obrazów oraz budowę i sposób uczenia
+sieci splotowych, które we wszystkich eksperymentach wyznaczają cechy obrazu. Szczególną uwagę poświęcono
+podziałowi sieci na część wyznaczającą cechy i warstwę wyjściową, ponieważ metoda HET modyfikuje wyłącznie
+tę drugą część.
+
 \subsection{Zadanie klasyfikacji}
 
 W zadaniu klasyfikacji dany jest zbiór uczący
@@ -45,12 +50,12 @@ Podstawowym budulcem sieci przetwarzających obrazy jest warstwa splotowa. Zamia
 z każdym neuronem wyjścia, jak w warstwie w pełni połączonej, warstwa splotowa przesuwa po obrazie niewielki
 filtr (typowo $3 \times 3$ piksele) i w każdym położeniu oblicza iloczyn skalarny filtra z fragmentem obrazu.
 Takie rozwiązanie ma dwie zalety. Po pierwsze, te same wagi są używane we wszystkich położeniach, co
-drastycznie zmniejsza liczbę parametrów. Po drugie, warstwa jest ekwiwariantna względem przesunięć: przesunięcie
+znacznie zmniejsza liczbę parametrów. Po drugie, warstwa jest ekwiwariantna względem przesunięć: przesunięcie
 obiektu na obrazie przesuwa odpowiedź warstwy, ale jej nie zmienia, co odpowiada intuicji, że kot pozostaje
 kotem niezależnie od położenia w kadrze~\cite{goodfellow2016}.
 
-Sieć splotowa składa się z wielu takich warstw przeplatanych nieliniowymi funkcjami aktywacji (najczęściej
-$\mathrm{ReLU}(a) = \max(0, a)$) i operacjami zmniejszającymi rozdzielczość map cech. Kolejne warstwy
+Sieć splotowa składa się z wielu takich warstw przeplatanych nieliniowymi funkcjami aktywacji (najczęściej jest to
+funkcja ReLU, ang.\ \emph{rectified linear unit}, $\mathrm{ReLU}(a) = \max(0, a)$) i operacjami zmniejszającymi rozdzielczość map cech. Kolejne warstwy
 wykrywają coraz bardziej złożone wzorce: pierwsze krawędzie i tekstury, dalsze fragmenty obiektów, ostatnie
 całe obiekty. Na końcu mapy cech są uśredniane po położeniach przestrzennych (ang.\ \emph{global average
 pooling}), co daje wektor cech $\bm{h}$. Pierwsze praktyczne zastosowanie sieci splotowych do rozpoznawania
@@ -71,7 +76,7 @@ względem wejścia:
 \end{equation}
 gdzie $\mathcal{F}$ to zwykle dwie warstwy splotowe z normalizacją wsadową i aktywacją ReLU. Jeśli dany blok
 jest zbędny, wystarczy, że sieć nauczy się $\mathcal{F} \approx 0$; ponadto gradient może przepływać
-bezpośrednio przez połączenie tożsamościowe, co ułatwia uczenie. W pracy wykorzystano architekturę ResNet-18,
+bezpośrednio przez połączenie tożsamościowe, co ułatwia uczenie. W pracy zastosowano architekturę ResNet-18,
 złożoną z ośmiu bloków rezydualnych i dającą wektor cech o wymiarze $D = 512$. Oryginalna wersja została
 zaprojektowana dla obrazów $224 \times 224$ i na początku silnie zmniejsza rozdzielczość; dla małych obrazów
 (w pracy: $64 \times 64$) stosuje się powszechnie wariant z pierwszym splotem $3 \times 3$ i bez początkowej
@@ -87,7 +92,7 @@ uczącym, zwykle z dodatkiem kary za duże wagi:
   \label{eq:erm}
 \end{equation}
 gdzie $\ell$ jest funkcją straty (podrozdział~\ref{sec:softmax}), a $\lambda$ współczynnikiem regularyzacji
-(ang.\ \emph{weight decay}). Minimalizację prowadzi się metodą stochastycznego spadku wzdłuż gradientu (SGD):
+(ang.\ \emph{weight decay}). Minimalizację prowadzi się metodą stochastycznego spadku wzdłuż gradientu (ang.\ \emph{stochastic gradient descent}, SGD):
 w każdym kroku losuje się niewielką porcję przykładów (ang.\ \emph{mini-batch}), oblicza gradient straty na
 tej porcji metodą propagacji wstecznej~\cite{rumelhart1986} i przesuwa parametry w kierunku przeciwnym do
 gradientu. W praktyce stosuje się wariant z momentem, w którym kierunek kroku jest wykładniczo ważoną średnią
@@ -113,6 +118,11 @@ czystego zbioru testowego.
 % =====================================================================================================
 \section{Softmax i funkcja straty}
 \label{sec:softmax}
+
+Sieć zwraca nieznormalizowane oceny klas, które przed porównaniem z etykietą trzeba zamienić na
+prawdopodobieństwa. Podrozdział opisuje funkcję softmax, standardową funkcję straty i jej modyfikację stosowaną
+w pracy jako metoda odniesienia. Na końcu przedstawiono interpretację funkcji softmax jako modelu z ukrytym
+szumem, z której wywodzi się metoda HET.
 
 \subsection{Funkcja softmax}
 
@@ -180,12 +190,16 @@ Gumbela. Wówczas prawdopodobieństwo wyboru klasy $k$ wynosi dokładnie $\softm
 z ekonometrii jako wielomianowy model logitowy~\cite{mcfadden1974}. Z tej perspektywy standardowa sieć
 zakłada, że szum zaburzający oceny klas jest \emph{taki sam dla każdego obrazu} i \emph{niezależny między
 klasami}. Oba założenia są sprzeczne z charakterem rzeczywistych błędów etykiet opisanym we wstępie.
-Collier i~in.~\cite{collier2021} wykorzystują właśnie ten model: zastępują szum Gumbela szumem normalnym,
+Collier i~in.~\cite{collier2021} rozwijają właśnie ten model: zastępują szum Gumbela szumem normalnym,
 którego wariancja i korelacje między klasami zależą od obrazu. Prowadzi to bezpośrednio do metody HET.
 
 % =====================================================================================================
 \section{Rodzaje niepewności w modelach}
 \label{sec:niepewnosc}
+
+Błędne etykiety sprawiają, że nawet najlepszy model nie może być pewny każdej odpowiedzi. Podrozdział
+porządkuje rodzaje niepewności występujące w modelach probabilistycznych i wskazuje, którego z nich dotyczy
+praca. Omówiono w nim także sposób sprawdzania, czy deklarowana przez model pewność jest wiarygodna.
 
 \subsection{Niepewność aleatoryczna i epistemiczna}
 
@@ -240,6 +254,10 @@ nagradza trafność i karze nadmierną pewność przy błędnych odpowiedziach.
 \section{Rodzaje szumu etykiet}
 \label{sec:szum}
 
+Skuteczność metod uczenia z błędnymi etykietami zależy od tego, w jaki sposób powstają błędy. Podrozdział
+przedstawia formalny model szumu etykiet i jego klasyfikację, a następnie omawia rodzaj szumu występujący
+w rzeczywistych zbiorach danych.
+
 \subsection{Model szumu}
 
 Niech $y$ oznacza prawdziwą klasę obrazu $\bm{x}$, a $\ynoisy$ etykietę zapisaną w zbiorze danych.
@@ -276,7 +294,7 @@ szumu prowadzi się więc przy $\eta < 0{,}5$.
 
 Rzeczywiste błędy ludzi są najczęściej szumem typu NNAR. Dotyczą klas podobnych wizualnie i trudnych
 przykładów, a ich struktura jest silnie skorelowana: dla danego obrazu prawdopodobieństwo pomyłki rozkłada się
-na niewielką liczbę ,,konkurencyjnych'' klas. Zbiór ANIMAL-10N~\cite{song2019selfie}, wykorzystany w pracy,
+na niewielką liczbę ,,konkurencyjnych'' klas. Zbiór ANIMAL-10N~\cite{song2019selfie}, użyty w pracy,
 zbudowano celowo z pięciu par łatwych do pomylenia zwierząt (m.in.\ kot i ryś, wilk i kojot), a jego
 etykiety nadali ludzie, co dało około 8\% błędów. Zbiory CIFAR-10N i CIFAR-100N~\cite{wei2022} zawierają
 ponownie zebrane ludzkie etykiety zbiorów CIFAR i pokazują, że poziom szumu zależy silnie od sposobu
@@ -314,6 +332,11 @@ zastosowano w rozdziale~\ref{ch:eksperymenty}.
 % =====================================================================================================
 \section{Potrzebne narzędzia matematyczne}
 \label{sec:matematyka}
+
+Metoda HET łączy kilka narzędzi rachunku prawdopodobieństwa i obliczeń numerycznych. Podrozdział przedstawia
+je w kolejności, w jakiej pojawiają się w opisie metody: wielowymiarowy rozkład normalny, przybliżanie
+wartości oczekiwanych metodą Monte Carlo, reparametryzację i stabilne obliczanie logarytmów. Ostatnia część
+opisuje miarę jakości wskazywania błędnych etykiet.
 
 \subsection{Wielowymiarowy rozkład normalny}
 
@@ -370,7 +393,7 @@ artykule, stosowano $S = 1000$ losowań.
 \subsection{Reparametryzacja}
 
 Aby uczyć parametry rozkładu, z którego się losuje, metodą gradientową, potrzebny jest gradient wyniku
-losowania względem tych parametrów. Umożliwia to trik reparametryzacji~\cite{kingma2014}: zamiast losować
+losowania względem tych parametrów. Umożliwia to technika reparametryzacji (ang.\ \emph{reparameterization trick})~\cite{kingma2014}: zamiast losować
 $\bm{u}$ bezpośrednio z $\N(\bm{\mu}, \bm{\Sigma})$, losuje się szum $\bm{\varepsilon} \sim \N(\bm{0}, \bm{I})$
 niezależny od parametrów i wyznacza $\bm{u}$ wzorem~\eqref{eq:affine}. Losowość jest wtedy ,,odsunięta'' od
 parametrów, a $\bm{u}$ jest różniczkowalną funkcją $\bm{\mu}$ i $\bm{A}$, więc gradient można obliczyć
@@ -394,14 +417,24 @@ logarytmów:
   \label{eq:log-mean-softmax}
 \end{equation}
 gdzie $\log\softmax(\bm{u})_k = u_k - \logsumexp_j(u_j)$. Wzór~\eqref{eq:log-mean-softmax} jest
-wykorzystany w implementacji funkcji straty HET (rozdział~\ref{ch:implementacja}).
+stosowany w implementacji funkcji straty HET (rozdział~\ref{ch:implementacja}).
 
-\subsection{Krzywa ROC i pole pod nią}
+\subsection{Ocena wskazywania błędnych etykiet}
 
 Wskazywanie przykładów z błędną etykietą jest zadaniem klasyfikacji binarnej: każdemu przykładowi
 uczącemu przypisuje się wynik (np.\ ujemny logarytm prawdopodobieństwa jego etykiety według modelu), a im
 wyższy wynik, tym bardziej podejrzana etykieta. Jakość takiego rankingu, niezależnie od wyboru progu,
-mierzy pole pod krzywą ROC (ang.\ \emph{area under the receiver operating characteristic curve}, AUROC).
+mierzy pole pod krzywą ROC (ang.\ \emph{receiver operating characteristic}), oznaczane AUROC (ang.\ \emph{area under the ROC curve}).
 Ma ono prostą interpretację: jest to prawdopodobieństwo, że losowo wybrany przykład z błędną etykietą
 otrzyma wyższy wynik niż losowo wybrany przykład z etykietą poprawną. Wartość 0,5 odpowiada rankingowi
 losowemu, a 1 rankingowi idealnemu.
+
+% =====================================================================================================
+\section{Podsumowanie}
+\label{sec:podstawy-podsumowanie}
+
+Standardowa sieć uczona entropią krzyżową zakłada, że szum zaburzający oceny klas jest jednakowy dla
+wszystkich obrazów i niezależny między klasami. Rzeczywiste błędy etykiet mają inny charakter: zależą od
+obrazu i skupiają się w grupach podobnych klas. Ponieważ przy dostatecznie długim uczeniu sieć zapamiętuje
+takie błędy, a jej dokładność na czystych danych spada, potrzebne są metody, które uwzględniają obecność
+błędnych etykiet w procesie uczenia. Ich przegląd przedstawiono w rozdziale~\ref{ch:metody}.

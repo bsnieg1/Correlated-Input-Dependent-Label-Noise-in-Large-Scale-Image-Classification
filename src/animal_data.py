@@ -21,7 +21,9 @@ import torch
 
 from src.noise import load_or_create_noise
 
-CLASSES = ["cat", "lynx", "wolf", "coyote", "cheetah", "jaguar", "chimpanzee", "orangutan", "hamster",
+# The dataset readme maps 4 -> cheetah and 5 -> jaguar, but the images say the opposite: label 4 shows rosette-spotted
+# jaguars/leopards (including black panthers), label 5 shows cheetahs (checked on 40 test images, 2026-12-08).
+CLASSES = ["cat", "lynx", "wolf", "coyote", "jaguar", "cheetah", "chimpanzee", "orangutan", "hamster",
            "guinea pig"]
 PAIRS = [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9)]
 RECORD = 4 + 4 + 3 * 64 * 64

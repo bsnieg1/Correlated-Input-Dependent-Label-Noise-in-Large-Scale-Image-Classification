@@ -20,7 +20,7 @@ from src.animal_data import CLASSES, PAIRS
 
 METHOD_LABEL = {**METHOD_LABEL, "het": "HET (R=5)"}  # ANIMAL configs use R=5 (MNIST main grid: R=3)
 SCENARIOS = {"a1": "A1: original labels (~8% real noise)", "a2": "A2: + 20% pair flips"}
-NAMES = ["cat", "lynx", "wolf", "coyote", "cheetah", "jaguar", "chimp", "orangutan", "hamster", "g. pig"]
+NAMES = ["cat", "lynx", "wolf", "coyote", "jaguar", "cheetah", "chimp", "orangutan", "hamster", "g. pig"]
 
 
 def load():
@@ -218,7 +218,7 @@ def fig_reliability(runs):
         ax.set_xlim(0, 1)
     axes[0].set_ylabel("accuracy")
     axes[0].legend(loc="upper left")
-    fig.suptitle("ANIMAL-10N reliability (clean test, last epoch, bins pooled over seeds)")
+    fig.suptitle("ANIMAL-10N reliability (clean test, best-val checkpoint, bins pooled over seeds)")
     fig.tight_layout()
     save(fig, "animal_reliability")
 
