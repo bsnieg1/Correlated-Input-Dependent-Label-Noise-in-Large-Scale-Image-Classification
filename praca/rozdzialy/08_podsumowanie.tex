@@ -1,4 +1,49 @@
 \chapter{Podsumowanie i dalsze kierunki}
 \label{ch:podsumowanie}
 
+Celem pracy była implementacja heteroskedastycznej warstwy wyjściowej HET i sprawdzenie, czy sieć, która
+uczy się, gdzie w danych występują pomyłki etykiet, klasyfikuje obrazy lepiej niż sieć standardowa. Cel ten
+zrealizowano. Warstwę HET zaimplementowano od podstaw w bibliotece PyTorch i sprawdzono 42 testami
+jednostkowymi. Przeprowadzono eksperyment kontrolowany na zbiorze MNIST z trzema rodzajami szumu,
+eksperyment na zbiorze ANIMAL-10N z rzeczywistym szumem ludzkim oraz eksperyment na zdjęciach
+z fotopułapek, w którym etykiety nadał model automatyczny. Łącznie wykonano 162 przebiegi uczenia.
 
+Odpowiedzi na pytania badawcze z podrozdziału~\ref{sec:cel} są następujące.
+\begin{enumerate}
+  \item \textbf{Dokładność.} Metoda HET osiąga wyższą dokładność niż sieć standardowa przy wysokim poziomie
+        szumu: na zbiorze MNIST z 45\% szumu w parach o 10,5~p.p., a na zbiorze ANIMAL-10N z dodatkowym
+        szumem nominalnie o 1,6~p.p. Przy niskim poziomie szumu i przy czystych danych różnice są
+        nieistotne. Na zbiorze ANIMAL-10N z oryginalnymi etykietami najlepsze było wygładzanie etykiet.
+  \item \textbf{Kalibracja.} Średnia z losowań, czyli przewidywany rozkład zaszumionych etykiet, nie jest
+        lepiej skalibrowana na czystym zbiorze testowym niż sieć standardowa. Predykcja $\softmax(\bm{\mu})$,
+        pomijająca modelowany szum, zmniejsza jednak błąd kalibracji przy szumie o wyraźnej strukturze:
+        z około 18\% do 1,7\% na zbiorze MNIST i z 10,7\% do 3,0\% na zbiorze ANIMAL-10N.
+  \item \textbf{Struktura szumu.} Metoda samodzielnie odnajduje pary mylonych klas: wszystkie trzy w zbiorze
+        MNIST przy szumie od 30\%, cztery z pięciu w zbiorze ANIMAL-10N z oryginalnymi etykietami (piąta para
+        jest w danych prawie wolna od szumu) i wszystkie pięć po dodaniu szumu. W kontroli negatywnej
+        z szumem symetrycznym nie wskazuje żadnej pary.
+  \item \textbf{Wkład korelacji.} Korelacje między klasami nie dają zauważalnej przewagi w dokładności nad
+        wariantem z samym rozrzutem diagonalnym, z wyjątkiem ostatniej epoki uczenia przy wysokim poziomie
+        szumu na zbiorze MNIST. Jest to zgodne z oryginalnym artykułem, w którym przewaga ta była najmniejsza
+        spośród raportowanych. Zysk w dokładności daje przede wszystkim zależność wariancji od obrazu.
+  \item \textbf{Wskazywanie błędnych etykiet.} Modele heteroskedastyczne wskazują błędne etykiety lepiej
+        niż sieć standardowa w trudniejszych scenariuszach (AUROC 0,98 wobec 0,90 na zbiorze MNIST z 45\%
+        szumu, 0,85 wobec 0,83 na zbiorze ANIMAL-10N). Na zdjęciach z fotopułapek sieci uczone na etykietach
+        eksperta wskazują błędy modelu SpeciesNet z AUROC około 0,96 niezależnie od metody.
+\end{enumerate}
+
+Najważniejszym wnioskiem pracy jest to, że w małej skali metoda HET działa zgodnie z założeniami i daje
+wgląd w strukturę błędów w danych, ale jej przewaga w dokładności jest umiarkowana i ogranicza się do
+sytuacji z wysokim poziomem szumu. Praca potwierdza więc wynik oryginalnego artykułu dotyczący niewielkiego
+wkładu korelacji, a jednocześnie pokazuje użyteczność metody jako narzędzia do analizy etykiet.
+
+Wyniki wskazują kilka kierunków dalszych badań. Pierwszym jest dobór temperatury na zbiorze walidacyjnym
+lub jej uczenie, zaproponowane w wariancie HET-XL~\cite{collier2023}, ponieważ temperatura okazała się
+głównym czynnikiem wpływającym na zapamiętywanie szumu. Drugim jest sprawdzenie metody na zbiorach z większą
+liczbą klas i bardziej złożoną strukturą pomyłek, takich jak CIFAR-100N~\cite{wei2022}, gdzie przewaga
+korelacji powinna być większa. Trzecim jest połączenie metody HET z selekcją próbek: wskazania błędnych etykiet
+mogłyby posłużyć do oczyszczenia zbioru uczącego. W zastosowaniu do zdjęć z fotopułapek warto powtórzyć
+eksperyment na pełnym zbiorze, z pustymi kadrami, oraz z większym modelem wstępnie wytrenowanym. Metoda nie
+jest przy tym związana z obrazami: może być zastosowana do dowolnego klasyfikatora uczonego na zaszumionych
+etykietach, na przykład w klasyfikacji ruchu sieciowego, w której etykiety często pochodzą z automatycznych
+reguł i są obarczone błędami.

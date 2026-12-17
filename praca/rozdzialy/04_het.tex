@@ -1,15 +1,183 @@
 \chapter{Metoda HET}
 \label{ch:het}
 
+Rozdział przedstawia szczegółowo heteroskedastyczną warstwę wyjściową zaproponowaną przez Colliera
+i~in.~\cite{collier2021}. Najpierw opisano model probabilistyczny, z którego wynika funkcja straty, oraz
+uproszczoną postać macierzy kowariancji, dzięki której metoda jest wykonalna obliczeniowo. Następnie omówiono
+szacowanie prawdopodobieństw metodą Monte Carlo, rolę temperatury i koszt obliczeniowy. Rozdział kończy
+opis sposobu odczytywania z nauczonego modelu struktury pomyłek w etykietach, który jest podstawą analizy
+wyników w rozdziale~\ref{ch:eksperymenty}. W oryginalnym artykule metoda występuje pod nazwami
+,,Het.~Full'' i ,,Het.~PE''; skrót HET przyjęto za późniejszą pracą tych samych autorów~\cite{collier2023}.
 
+% =====================================================================================================
 \section{Model probabilistyczny}
+\label{sec:het-model}
 
+Punktem wyjścia jest model z ukrytym szumem z podrozdziału~\ref{sec:gumbel}. Etykieta $\ynoisy$ obrazu
+$\bm{x}$ powstaje jako wybór klasy o największej ,,użyteczności'' $u_k$, przy czym wektor użyteczności jest
+sumą deterministycznej oceny i losowego zaburzenia:
+\begin{equation}
+  \bm{u} = \bm{\mu}(\bm{x}) + \bm{\varepsilon}, \qquad
+  \bm{\varepsilon} \sim \N\bigl(\bm{0}, \bm{\Sigma}(\bm{x})\bigr), \qquad
+  \ynoisy = \argmax_{k} u_k .
+  \label{eq:het-generative}
+\end{equation}
+W odróżnieniu od standardowej sieci, w której zaburzenia mają rozkład Gumbela, są niezależne i jednakowe dla
+wszystkich obrazów, tutaj zaburzenie ma rozkład normalny, a jego macierz kowariancji $\bm{\Sigma}(\bm{x})$
+zależy od obrazu. Wariancje na przekątnej określają, jak niepewna jest ocena każdej klasy, a kowariancje poza
+przekątną opisują, które oceny zmieniają się wspólnie.
+
+Wektor średnich $\bm{\mu}(\bm{x})$ i macierz $\bm{\Sigma}(\bm{x})$ oblicza warstwa wyjściowa z wektora cech
+$\bm{h}$ (podrozdział~\ref{sec:sieci}). Prawdopodobieństwo etykiety $k$ jest prawdopodobieństwem, że to
+właśnie jej użyteczność okaże się największa. Wyrażenie to nie ma postaci analitycznej, dlatego zastępuje się
+nieciągłą funkcję $\argmax$ funkcją softmax z temperaturą $\tau$:
+\begin{equation}
+  p(\ynoisy = k \mid \bm{x})
+  = \E_{\bm{u}}\bigl[\,[\argmax_j u_j = k]\,\bigr]
+  \approx \E_{\bm{u}}\bigl[\softmax(\bm{u}/\tau)_k\bigr] .
+  \label{eq:het-prob}
+\end{equation}
+Przy $\tau \to 0$ funkcja softmax dąży do wskazania klasy o największej wartości, a przybliżenie staje się
+dokładne. Parametry sieci uczy się przez minimalizację ujemnej log-wiarygodności zaszumionych etykiet,
+\begin{equation}
+  \ell_{\mathrm{HET}}(\bm{x}, \ynoisy) = -\log p(\ynoisy \mid \bm{x}),
+  \label{eq:het-loss}
+\end{equation}
+a więc dokładnie tak, jak w przypadku entropii krzyżowej, której model HET jest uogólnieniem.
+
+Mechanizm działania metody można wyjaśnić na przykładzie zdjęcia kota opisanego jako ryś. Jeśli dla tego
+obrazu warstwa wyjściowa przewiduje dużą wariancję różnicy ocen klas ,,kot'' i ,,ryś'', to w znacznej części
+losowań ocena rysia przewyższa ocenę kota, mimo że średnia $\mu_{\text{kot}}$ jest większa. Prawdopodobieństwo
+etykiety ,,ryś'' nie jest wtedy bliskie zera, strata jest umiarkowana, a gradient przesuwający średnią
+$\bm{\mu}$ w stronę błędnej etykiety jest słabszy niż w zwykłej sieci. Dla absurdalnej etykiety, na przykład
+,,ciężarówka'', model nie ma powodu przewidywać dużej niepewności, więc kara pozostaje pełna. Duża wariancja
+ma przy tym swój koszt: obniża prawdopodobieństwo poprawnej etykiety także dla przykładów opisanych dobrze.
+Model buduje więc niepewność tylko tam, gdzie etykiety w danych rzeczywiście się mieszają.
+
+% =====================================================================================================
 \section{Macierz kowariancji i jej uproszczenie}
+\label{sec:het-kowariancja}
 
+Pełna macierz kowariancji ma $K(K+1)/2$ niezależnych elementów. Gdyby warstwa wyjściowa przewidywała je
+wszystkie, liczba jej parametrów rosłaby kwadratowo z liczbą klas, a dla każdego obrazu trzeba by dodatkowo
+zapewnić dodatnią określoność macierzy. Collier i~in.~\cite{collier2021} stosują dlatego postać znaną
+z analizy czynnikowej (podrozdział~\ref{sec:matematyka}), czyli sumę macierzy niskiego rzędu i macierzy
+diagonalnej:
+\begin{equation}
+  \bm{\Sigma}(\bm{x}) = \bm{V}(\bm{x})\bm{V}(\bm{x})^{\top} + \diag\bigl(\bm{d}(\bm{x})^2\bigr),
+  \qquad \bm{V}(\bm{x}) \in \R^{K \times R},\quad \bm{d}(\bm{x}) \in \R^{K}_{>0} .
+  \label{eq:het-sigma}
+\end{equation}
+Macierz $\bm{V}$ zawiera $R$ czynników, czyli kierunków, w których oceny wielu klas zmieniają się wspólnie;
+liczba $R$ jest hiperparametrem i zwykle jest znacznie mniejsza od $K$. Wektor $\bm{d}$ opisuje niezależny
+rozrzut oceny każdej klasy. Tak zdefiniowana macierz jest zawsze symetryczna i dodatnio określona, ponieważ
+$\bm{d} > 0$. Należy podkreślić, że przy $R < K-1$ metoda modeluje korelacje między klasami jedynie
+w przybliżeniu niskiego rzędu, a nie w pełnej ogólności.
+
+Wszystkie trzy wielkości są liniowymi funkcjami wektora cech $\bm{h} \in \R^D$:
+\begin{equation}
+  \bm{\mu} = \bm{W}_{\mu}\bm{h} + \bm{b}_{\mu}, \qquad
+  \mathrm{vec}(\bm{V}) = \bm{W}_{V}\bm{h} + \bm{b}_{V}, \qquad
+  \bm{d} = \operatorname{softplus}(\bm{W}_{d}\bm{h} + \bm{b}_{d}) + \delta ,
+  \label{eq:het-params}
+\end{equation}
+gdzie $\operatorname{softplus}(a) = \log(1 + e^a)$ zapewnia dodatniość, a stała $\delta = 10^{-3}$ chroni
+przed zerową wariancją. Szczególnym przypadkiem jest $R = 0$, w którym macierz $\bm{V}$ znika, a kowariancja
+jest diagonalna. Ten wariant, oznaczany w pracy jako HET-diag, odpowiada modelowi Colliera
+i~in.~z~2020~roku~\cite{collier2020}: zachowuje zależność wariancji od obrazu, ale nie modeluje korelacji.
+Porównanie HET z HET-diag pozwala więc wyizolować wkład samych korelacji.
+
+% =====================================================================================================
 \section{Szacowanie przez losowanie}
+\label{sec:het-mc}
 
+Wartość oczekiwaną we wzorze~\eqref{eq:het-prob} szacuje się metodą Monte Carlo
+(wzór~\eqref{eq:mc}). Dzięki postaci~\eqref{eq:het-sigma} losowanie wektorów $\bm{u}$ nie wymaga rozkładu
+macierzy $\bm{\Sigma}$: zgodnie z własnością~\eqref{eq:affine} wystarczy wylosować niezależne wektory
+o standardowym rozkładzie normalnym i obliczyć
+\begin{equation}
+  \bm{u}_s = \bm{\mu} + \bm{V}\bm{\varepsilon}^{R}_s + \bm{d} \odot \bm{\varepsilon}^{K}_s, \qquad
+  \bm{\varepsilon}^{R}_s \sim \N(\bm{0}, \bm{I}_R),\quad \bm{\varepsilon}^{K}_s \sim \N(\bm{0}, \bm{I}_K),
+  \qquad s = 1, \dots, S ,
+  \label{eq:het-sample}
+\end{equation}
+gdzie $\odot$ oznacza mnożenie element po elemencie. Jest to zastosowanie reparametryzacji
+z podrozdziału~\ref{sec:matematyka}: losowość pochodzi wyłącznie ze zmiennych $\bm{\varepsilon}$, więc
+gradient straty względem $\bm{\mu}$, $\bm{V}$ i $\bm{d}$ można obliczyć zwykłą propagacją wsteczną.
+Prawdopodobieństwo etykiety szacuje się jako średnią
+\begin{equation}
+  \hat{p}(\ynoisy = k \mid \bm{x}) = \frac{1}{S} \sum_{s=1}^{S} \softmax(\bm{u}_s / \tau)_k ,
+  \label{eq:het-mc}
+\end{equation}
+a jej logarytm, potrzebny w funkcji straty, oblicza się w postaci stabilnej ze wzoru~\eqref{eq:log-mean-softmax}.
+Jak wynika z nierówności Jensena, logarytm średniej z próby jest obciążonym estymatorem; obciążenie maleje
+wraz z liczbą losowań. Zgodnie z oryginalnym artykułem w pracy przyjęto $S = 1000$ zarówno w treningu, jak
+i w ocenie modelu.
+
+Nauczony model daje dwa naturalne sposoby predykcji. Średnia~\eqref{eq:het-mc} jest oszacowaniem rozkładu
+\emph{zaszumionych} etykiet: odpowiada na pytanie, jaką etykietę nadałby obrazowi człowiek. Funkcja
+$\softmax(\bm{\mu}/\tau)$ pomija szum i może być traktowana jako przewidywanie ,,czyste''. Oba tryby zwykle
+wskazują tę samą klasę, ale mogą się istotnie różnić kalibracją, co zbadano w rozdziale~\ref{ch:eksperymenty}.
+
+% =====================================================================================================
 \section{Rola temperatury}
+\label{sec:het-temperatura}
 
+Temperatura $\tau$ steruje jakością przybliżenia~\eqref{eq:het-prob}. Niska temperatura zbliża model do
+generatywnego opisu~\eqref{eq:het-generative}, ale funkcja softmax staje się wtedy prawie nieciągła,
+a oszacowania gradientu mają dużą wariancję. Wysoka temperatura wygładza rozkład i stabilizuje uczenie kosztem
+wierności modelowi. Collier i~in.~\cite{collier2021} traktują temperaturę jako hiperparametr dobierany na
+zbiorze walidacyjnym, a w wariancie HET-XL zaproponowano jej uczenie razem z pozostałymi
+parametrami~\cite{collier2023}; tę drugą możliwość sprawdzono jednak tylko w dużej skali.
+
+Warto zauważyć, że temperatura nie jest w pełni niezależna od pozostałych parametrów. Ponieważ $\bm{\mu}$,
+$\bm{V}$ i $\bm{d}$ są liniowymi funkcjami cech, sieć może w zasadzie skompensować zmianę $\tau$
+przeskalowaniem wszystkich trzech wielkości. W praktyce temperatura wpływa na przebieg uczenia przez
+inicjalizację wag i karę za ich wielkość, które utrudniają takie przeskalowanie. W pracy przyjęto $\tau = 1$,
+a wpływ wartości $\tau \in \{0{,}5;\ 1;\ 2\}$ zbadano w osobnym eksperymencie.
+
+% =====================================================================================================
 \section{Koszt obliczeniowy}
+\label{sec:het-koszt}
 
+Warstwa HET zawiera trzy warstwy liniowe o łącznie $(D+1)\,K\,(R+2)$ parametrach, podczas gdy zwykła warstwa
+wyjściowa ma ich $(D+1)\,K$. Dla sieci ResNet-18 ($D = 512$), dziesięciu klas i $R = 5$ warstwa HET ma
+35\,910 parametrów, czyli o 30\,780 więcej niż warstwa liniowa. Stanowi to około 0,3\% liczby parametrów całej
+sieci. Liczba parametrów rośnie liniowo z liczbą klas, ale ze współczynnikiem $D(R+2)$, dlatego przy tysiącach
+klas warstwa wyjściowa staje się największą częścią modelu. Ten problem rozwiązuje wariant
+HET-XL~\cite{collier2023}, nieużywany w niniejszej pracy.
+
+Koszt obliczeń wynika głównie z losowania: dla każdego obrazu tworzy się macierz $S \times K$ użyteczności,
+a składnik $\bm{V}\bm{\varepsilon}^{R}_s$ wymaga $S \cdot K \cdot R$ mnożeń. Przy dziesięciu klasach
+i $S = 1000$ jest to wielkość porównywalna z jedną niewielką warstwą sieci, a więc pomijalna wobec kosztu
+ekstraktora cech. Zmierzone czasy uczenia przedstawiono w rozdziale~\ref{ch:eksperymenty}.
+
+% =====================================================================================================
 \section{Odczytywanie struktury pomyłek}
+\label{sec:het-interpretacja}
+
+Nauczona macierz $\bm{\Sigma}(\bm{x})$ niesie informację o tym, które klasy są mylone dla danego obrazu.
+Nie należy jej jednak odczytywać z pojedynczych kolumn macierzy $\bm{V}$. Dla dowolnej macierzy ortogonalnej
+$\bm{Q} \in \R^{R \times R}$ zachodzi $(\bm{V}\bm{Q})(\bm{V}\bm{Q})^{\top} = \bm{V}\bm{V}^{\top}$, więc obrót
+czynników nie zmienia modelu, a poszczególne kolumny nie mają jednoznacznego znaczenia. Interpretacji
+podlega wyłącznie sama macierz kowariancji, a ponieważ jej elementy zależą od skali ocen, przekształca się ją
+we współczynniki korelacji $\rho_{ij}(\bm{x})$ według wzoru~\eqref{eq:corr}.
+
+Znaczenie znaku korelacji wynika z prostego rachunku. O tym, czy etykieta $i$ zostanie zamieniona na $j$,
+decyduje znak różnicy $u_i - u_j$, której wariancja wynosi
+\begin{equation}
+  \mathrm{Var}(u_i - u_j) = \Sigma_{ii} + \Sigma_{jj} - 2\,\Sigma_{ij} .
+  \label{eq:var-diff}
+\end{equation}
+Przy ustalonych wariancjach jest ona największa, gdy kowariancja $\Sigma_{ij}$ jest ujemna, czyli gdy wzrost
+jednej oceny towarzyszy spadkowi drugiej. Silnie ujemna korelacja oznacza więc, że klasy $i$ oraz $j$ często
+zamieniają się miejscami w rankingu, a zatem są ze sobą mylone. Korelacja dodatnia oznacza wspólne zmiany
+obu ocen, które nie zmieniają ich kolejności.
+
+Do opisu całego zbioru korelacje uśrednia się po obrazach. Dla pary klas $(i, j)$ średnią oblicza się po
+obrazach testowych, których prawdziwą klasą jest $i$ lub $j$, ponieważ tylko dla nich zamiana tej pary ma
+znaczenie. Zgodność z rzeczywistą strukturą szumu mierzy się wskaźnikiem precyzja@$k$ (ang.\ \emph{precision@k}): spośród $k$ par
+o najbardziej ujemnej średniej korelacji wybiera się te, które należą do znanego zbioru mylonych par, i podaje
+ich odsetek. Tak zdefiniowane miary pozwalają sprawdzić, czy model samodzielnie odnalazł pary klas mylone
+w etykietach, co jest jednym z pytań badawczych pracy. Sposób realizacji opisanego modelu w kodzie
+przedstawiono w rozdziale~\ref{ch:implementacja}.

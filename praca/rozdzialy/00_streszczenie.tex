@@ -1,0 +1,38 @@
+\chapter*{Streszczenie}
+\thispagestyle{plain}
+
+Etykiety dużych zbiorów obrazów zawierają błędy, które nie są losowe: dotyczą zwykle podobnych klas
+i trudnych zdjęć. W pracy zaimplementowano heteroskedastyczną warstwę wyjściową HET (Collier i~in., CVPR
+2021), która modeluje szum etykiet jako zaburzenie ocen klas o rozkładzie normalnym z macierzą kowariancji
+zależną od obrazu, i sprawdzono jej działanie w małej skali. Metodę porównano ze standardową entropią
+krzyżową, wygładzaniem etykiet i wariantem bez korelacji między klasami w trzech eksperymentach: na zbiorze
+MNIST ze sztucznym szumem o znanej strukturze, na zbiorze ANIMAL-10N z rzeczywistym szumem ludzkim oraz na
+zdjęciach z fotopułapek opisanych przez model automatyczny i poprawionych przez ekspertów. Metoda HET
+samodzielnie odnajduje pary mylonych klas, nie wskazuje ich przy szumie symetrycznym i poprawia dokładność
+przy wysokim poziomie szumu (na zbiorze MNIST z 45\% szumu o 10,5~p.p.). Przewaga wynika jednak głównie
+z zależności wariancji od obrazu, a modelowanie korelacji nie daje istotnej poprawy dokładności, co jest
+zgodne z wynikami oryginalnego artykułu. Predykcja pomijająca modelowany szum zapewnia bardzo dobrą
+kalibrację na czystych danych testowych.
+
+\medskip\noindent
+\textbf{Słowa kluczowe:} szum etykiet, klasyfikacja obrazów, niepewność heteroskedastyczna, głębokie sieci
+neuronowe, kalibracja
+
+\chapter*{Abstract}
+\thispagestyle{plain}
+
+Labels of large image datasets contain errors that are not random: they usually concern similar classes and
+difficult images. This thesis implements the heteroscedastic output layer HET (Collier et al., CVPR 2021),
+which models label noise as a Gaussian perturbation of class scores with an input-dependent covariance
+matrix, and evaluates it at a small scale. The method is compared with standard cross-entropy, label
+smoothing and a variant without correlations between classes in three experiments: on MNIST with synthetic
+noise of known structure, on ANIMAL-10N with real human label noise, and on camera-trap images labelled by
+an automatic model and corrected by experts. HET discovers the pairs of confused classes on its own, finds no
+pairs under symmetric noise and improves accuracy at high noise levels (by 10.5 percentage points on MNIST
+with 45\% noise). The gain, however, comes mainly from the input-dependent variance, while modelling
+correlations does not significantly improve accuracy, which agrees with the original paper. Predictions that
+omit the modelled noise are very well calibrated on clean test data.
+
+\medskip\noindent
+\textbf{Keywords:} label noise, image classification, heteroscedastic uncertainty, deep neural networks,
+calibration

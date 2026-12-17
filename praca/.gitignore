@@ -13,3 +13,4 @@
 *.lot
 *.bbl-SAVE-ERROR
 main.pdf
+make_figures.py

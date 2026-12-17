@@ -1,7 +1,80 @@
 \chapter{Dyskusja wyników}
 \label{ch:dyskusja}
 
+Rozdział~\ref{ch:eksperymenty} przedstawił wyniki uzyskane w trzech eksperymentach. Niniejszy rozdział
+zestawia je z wynikami oryginalnego artykułu, wyjaśnia możliwe przyczyny różnic i omawia ograniczenia
+przeprowadzonych badań, które należy uwzględnić przy interpretacji wniosków.
 
+% =====================================================================================================
 \section{Porównanie z oryginalnym artykułem}
+\label{sec:porownanie}
 
+Collier i~in.~\cite{collier2021} oceniali metodę na zbiorach liczących od miliona do setek milionów obrazów,
+z liczbą klas sięgającą około 21 tysięcy. Na zbiorze ImageNet, przy sieci ResNet-152 uczonej przez 270 epok,
+metoda HET osiągnęła dokładność 79,3\% wobec 76,7\% dla sieci standardowej, a więc o 2,6~p.p.\ więcej.
+Wariant z diagonalną macierzą kowariancji osiągnął jednak 78,7\%, czyli przewaga wynikająca z samego
+modelowania korelacji wyniosła tylko 0,6~p.p. Większość zysku pochodziła zatem z zależności wariancji od
+obrazu, a nie z korelacji między klasami.
+
+Wyniki niniejszej pracy są z tym obrazem zgodne, mimo skali mniejszej o kilka rzędów wielkości. Na zbiorze
+ANIMAL-10N przewaga nad siecią standardową pojawiła się dopiero przy dodatkowym szumie (scenariusz A2)
+i dotyczyła wariantu HET-diag (2,65~p.p.), a pełna metoda HET nie była od niego lepsza. Na zbiorze MNIST
+przewaga HET nad HET-diag była istotna tylko w ostatniej epoce, przy wysokim poziomie szumu w parach lub przy
+szumie zależnym od obrazu. Wkład korelacji w dokładność okazał się więc w małej skali równie niewielki jak
+w dużej, a w części scenariuszy niewykrywalny przy trzech powtórzeniach.
+
+Jedną z przyczyn może być mała liczba klas. Przy dziesięciu klasach rozdzielonych na kilka par błędna
+etykieta prawie zawsze należy do partnerskiej klasy, a sama wariancja oceny obu klas w parze wystarcza, by
+przypisać jej rozsądne prawdopodobieństwo. Korelacje stają się niezbędne dopiero wtedy, gdy dla danego obrazu
+istnieje wiele możliwych pomyłek o różnym prawdopodobieństwie, co jest typowe dla zbiorów z tysiącami klas.
+Wynik eksperymentu z $R = 1$ na zbiorze MNIST, gdzie jeden czynnik wystarczył do odnalezienia wszystkich par,
+wskazuje w tym samym kierunku: przy prostej strukturze szumu model niskiego rzędu jest w pełni wystarczający.
+
+Tam, gdzie korelacje nie poprawiają dokładności, pozostają wartościowe z innego powodu: pozwalają odczytać
+z modelu strukturę pomyłek w danych. Tę możliwość oryginalny artykuł prezentuje na przykładach, natomiast
+w niniejszej pracy sprawdzono ją ilościowo w warunkach, w których prawidłowa odpowiedź jest znana. Model
+odnalazł wszystkie pary w zbiorze MNIST, nie wskazał żadnych par przy szumie symetrycznym, a na zbiorze
+ANIMAL-10N najsilniej powiązał parę wilk--kojot, najczęściej myloną przez sieć standardową. Dodatkową obserwacją, której
+oryginalny artykuł nie omawia, jest bardzo dobra kalibracja predykcji $\softmax(\bm{\mu})$ na czystych danych
+testowych, gdy szum ma wyraźną strukturę.
+
+% =====================================================================================================
 \section{Ograniczenia}
+\label{sec:ograniczenia}
+
+Wnioski z pracy należy interpretować z uwzględnieniem kilku ograniczeń.
+\begin{itemize}
+  \item \textbf{Liczba powtórzeń.} Każdą konfigurację uruchomiono trzykrotnie. Odchylenie standardowe
+        z trzech wartości jest oszacowane mało dokładnie, a przyjęta reguła dwóch odchyleń standardowych jest
+        jedynie przybliżonym kryterium, a nie formalnym testem statystycznym. Różnice rzędu dziesiątych
+        części punktu procentowego, takie jak oczekiwana przewaga korelacji, mogą być niewykrywalne przy tej
+        liczbie powtórzeń.
+  \item \textbf{Hiperparametry.} Wszystkie metody uczono z tymi samymi ustawieniami, dobranymi dla sieci
+        standardowej, a temperaturę metody HET ustalono na $\tau = 1$. Eksperyment z temperaturą pokazał, że
+        wyższa wartość ogranicza zapamiętywanie szumu, więc wyniki HET w ostatniej epoce mogłyby być lepsze
+        przy temperaturze dobranej na zbiorze walidacyjnym.
+  \item \textbf{Struktura szumu.} Sztuczny szum dotyczył wyłącznie rozłącznych par klas. Rzeczywiste błędy
+        etykiet mogą obejmować większe grupy klas, w których przewaga korelacji byłaby prawdopodobnie
+        większa.
+  \item \textbf{Skala i architektura.} Badano zbiory z dziesięcioma i siedemnastoma klasami oraz dwie
+        architektury sieci. Wyniki nie muszą przenosić się na zbiory z setkami klas ani na inne
+        architektury.
+  \item \textbf{Czystość zbiorów testowych.} Zbiór testowy ANIMAL-10N uznaje się za czysty, ale może
+        zawierać pojedyncze błędy. Etykiety eksperta w zbiorze zdjęć z fotopułapek również mogą zawierać
+        pomyłki, zwłaszcza na trudnych kadrach.
+  \item \textbf{Zbiór zdjęć z fotopułapek.} Zbiór jest mały, ma silnie nierówną liczność klas i nie zawiera
+        pustych kadrów ani zdjęć z jednego z okresów rejestracji, które nie zostały opublikowane. Odstępstwem
+        od założeń pracy jest także zastosowanie sieci wstępnie wytrenowanej.
+  \item \textbf{Brak porównania z najnowszymi metodami.} Metodę HET porównano z metodami bazowymi, a nie
+        z metodami selekcji próbek, takimi jak Co-teaching czy DivideMix. Praca miała na celu weryfikację
+        samej metody, a nie wskazanie najlepszego podejścia do uczenia z błędnymi etykietami.
+  \item \textbf{Weryfikacja implementacji.} Nie przeprowadzono planowanego porównania z implementacją
+        referencyjną edward2. Poprawność potwierdzają testy jednostkowe i wyniki zgodne z oczekiwaniami,
+        w tym wynik kontroli negatywnej.
+\end{itemize}
+
+Ograniczenia te nie podważają głównych wniosków, ale wskazują, które z nich są pewne, a które wymagają
+dalszych badań. Pewne jest, że metoda poprawnie odtwarza strukturę szumu i nie pogarsza wyników przy
+czystych danych. Mniej pewna jest wielkość przewagi korelacji w dokładności, której precyzyjne oszacowanie
+wymagałoby większej liczby powtórzeń. Wnioski z całej pracy oraz kierunki dalszych badań zebrano
+w rozdziale~\ref{ch:podsumowanie}.

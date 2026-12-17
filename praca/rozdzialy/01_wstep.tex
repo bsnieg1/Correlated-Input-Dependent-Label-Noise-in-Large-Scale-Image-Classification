@@ -80,12 +80,14 @@ Zakres pracy obejmuje:
         nadanych przez ludzi, w wersji oryginalnej oraz z dodatkowym, sztucznie wprowadzonym szumem
         w parach klas;
   \item analizę wpływu ustawień metody (liczby czynników kowariancji, temperatury) oraz analizę
-        korelacji i pomyłek wykrytych przez model.
+        korelacji i pomyłek wykrytych przez model;
+  \item eksperyment na zdjęciach z fotopułapek, na których etykiety nadał automatyczny model rozpoznawania
+        gatunków, a następnie poprawili eksperci, jako sprawdzenie metody w zastosowaniu praktycznym.
 \end{itemize}
-% TODO: zdecydować, czy eksperyment na zdjęciach z fotopułapek (Multispecies Campus UJ) wchodzi do pracy;
-% jeśli tak, dopisać go do zakresu i do rozdziału 6.
 
-Wszystkie sieci są uczone od zera na pojedynczej karcie graficznej, bez modeli wstępnie wytrenowanych.
+Sieci dla zbiorów MNIST i ANIMAL-10N są uczone od zera na pojedynczej karcie graficznej, bez modeli wstępnie
+wytrenowanych. Wyjątkiem jest eksperyment na zdjęciach z fotopułapek, w którym ze względu na niewielki rozmiar
+zbioru zastosowano sieć wstępnie wytrenowaną na zbiorze ImageNet.
 Każda konfiguracja jest uruchamiana z trzema różnymi ziarnami losowości, a jako przewagę jednej metody nad
 drugą traktuje się wyłącznie różnicę większą niż około dwa odchylenia standardowe.
 
@@ -102,6 +104,6 @@ Rozdział~\ref{ch:het} szczegółowo opisuje metodę HET: model probabilistyczny
 szacowanie prawdopodobieństw metodą Monte Carlo, rolę temperatury, koszt obliczeniowy oraz sposób
 odczytywania struktury pomyłek. Rozdział~\ref{ch:implementacja} opisuje implementację, sposób wprowadzania
 szumu do danych i weryfikację poprawności kodu. Rozdział~\ref{ch:eksperymenty} zawiera metodykę i wyniki
-eksperymentów na zbiorach MNIST i ANIMAL-10N. Rozdział~\ref{ch:dyskusja} porównuje uzyskane wyniki
+eksperymentów na zbiorach MNIST i ANIMAL-10N oraz na zdjęciach z fotopułapek. Rozdział~\ref{ch:dyskusja} porównuje uzyskane wyniki
 z oryginalnym artykułem i omawia ograniczenia pracy. Rozdział~\ref{ch:podsumowanie} podsumowuje pracę
 i wskazuje kierunki dalszych badań.

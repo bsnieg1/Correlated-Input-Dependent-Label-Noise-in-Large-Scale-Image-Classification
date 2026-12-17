@@ -41,11 +41,19 @@
 \RequirePackage{graphicx}
 \graphicspath{{rysunki/}{../results/figures/}}  % experiment plots are taken directly from the repo
 \RequirePackage{booktabs, multirow, array}
+\RequirePackage{adjustbox}            % wide tables: shrink to text width
+\setlength{\emergencystretch}{2em}    % fewer overfull lines in justified text
 \RequirePackage[font=small, labelfont=bf, labelsep=period]{caption}
 \RequirePackage[output-decimal-marker={,}, group-separator={\,}]{siunitx}
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
 \setlist{itemsep=0.2em, topsep=0.4em}
+
+\RequirePackage{listings}
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
+  frame=lines, captionpos=b, numbers=none, showstringspaces=false, upquote=true,
+  commentstyle=\color{black!60}\itshape, keywordstyle=\bfseries}
+\renewcommand{\lstlistingname}{Listing}
 
 \newtheorem{definicja}{Definicja}[chapter]
 \newtheorem{przyklad}{Przykład}[chapter]
