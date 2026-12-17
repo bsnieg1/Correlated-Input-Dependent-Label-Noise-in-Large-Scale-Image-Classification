@@ -6,13 +6,12 @@
 
 Głębokie sieci neuronowe stały się podstawowym narzędziem klasyfikacji obrazów. Ich skuteczność opiera się
 na uczeniu nadzorowanym: model ogląda tysiące lub miliony przykładów opisanych etykietami i dopasowuje swoje
-parametry tak, aby przewidywać te etykiety jak najdokładniej. Klasyczne sformułowanie tego zadania zakłada
-milcząco, że etykiety są poprawne. W praktyce założenie to rzadko jest spełnione.
+parametry tak, aby przewidywać te etykiety jak najdokładniej. Podejście to zakłada, że etykiety w danych treningowych są poprawne. W praktyce osoba ucząca model musi uwzględnić, że część z tych etykiet będzie błędna.
 
 Etykiety dużych zbiorów danych powstają zazwyczaj w procesie, który z natury jest omylny. Opisują je
 pracownicy platform crowdsourcingowych, często bez specjalistycznej wiedzy i pod presją czasu; tworzą je
 automatycznie wcześniejsze modele lub reguły oparte na metadanych (np. tekst otaczający obraz na stronie
-internetowej); nawet eksperci nie zgadzają się ze sobą w przypadkach trudnych. Skala zjawiska jest znacząca.
+internetowej); nawet eksperci nie zgadzają się ze sobą w mniej oczywistych przypadkach. Skala zjawiska w zależności od zbioru może być znacząca.
 W zbiorze ANIMAL-10N, zebranym z internetu i opisanym przez ludzi, około 8\% etykiet zbioru uczącego jest
 błędnych~\cite{song2019selfie}. Ponowne opisanie zbioru CIFAR-10 przez ludzi w ramach projektu CIFAR-10N dało
 od 9,03\% błędów dla etykiet uzgodnionych głosowaniem większościowym do 40,21\% w wariancie, w którym
@@ -66,7 +65,7 @@ Postawiono następujące pytania badawcze:
 
 Zakres pracy obejmuje:
 \begin{itemize}
-  \item własną implementację warstwy HET w bibliotece PyTorch wraz z testami jednostkowymi;
+  \item własną implementację warstwy HET w bibliotece PyTorch wraz z testami;
   \item porównanie z trzema metodami odniesienia: standardową entropią krzyżową, wygładzaniem etykiet
         (\emph{label smoothing}) oraz wariantem HET bez korelacji (HET-diag), który pozwala wyizolować
         wkład samych korelacji;
