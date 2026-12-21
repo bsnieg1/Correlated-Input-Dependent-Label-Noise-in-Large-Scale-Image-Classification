@@ -2,40 +2,41 @@
 \label{ch:podstawy}
 
 Rozdział wprowadza pojęcia, na których opiera się dalsza część pracy. Najpierw opisano zadanie klasyfikacji
-obrazów i budowę sieci splotowych (podrozdział~\ref{sec:sieci}), a następnie funkcję softmax i entropię
-krzyżową wraz z ich interpretacją probabilistyczną (podrozdział~\ref{sec:softmax}). Kolejne podrozdziały
-omawiają rodzaje niepewności w modelach (\ref{sec:niepewnosc}), rodzaje szumu etykiet (\ref{sec:szum}) oraz
-zjawisko zapamiętywania błędnych etykiet przez sieci (\ref{sec:zapamietywanie}). Rozdział zamykają narzędzia
-matematyczne potrzebne do opisu metody HET w rozdziale~\ref{ch:het} (podrozdział~\ref{sec:matematyka}).
+obrazów i~budowę sieci splotowych (podrozdział~\ref{sec:sieci}), a~następnie funkcję softmax i~entropię
+krzyżową wraz z~ich interpretacją probabilistyczną (podrozdział~\ref{sec:softmax}). Kolejne podrozdziały
+omawiają rodzaje niepewności w~modelach (\ref{sec:niepewnosc}), rodzaje szumu etykiet (\ref{sec:szum}) oraz
+zjawisko zapamiętywania błędnych etykiet przez sieci (\ref{sec:zapamietywanie}). Następnie przedstawiono
+narzędzia matematyczne potrzebne do opisu metody HET w~rozdziale~\ref{ch:het} (podrozdział~\ref{sec:matematyka}),
+a~na końcu podsumowano rozdział.
 
 % =====================================================================================================
-\section{Sieci neuronowe w klasyfikacji obrazów}
+\section{Sieci neuronowe w~klasyfikacji obrazów}
 \label{sec:sieci}
 
-Podrozdział przedstawia formalne sformułowanie zadania klasyfikacji obrazów oraz budowę i sposób uczenia
+Podrozdział przedstawia formalne sformułowanie zadania klasyfikacji obrazów oraz budowę i~sposób uczenia
 sieci splotowych, które we wszystkich eksperymentach wyznaczają cechy obrazu. Szczególną uwagę poświęcono
-podziałowi sieci na część wyznaczającą cechy i warstwę wyjściową, ponieważ metoda HET modyfikuje wyłącznie
+podziałowi sieci na część wyznaczającą cechy i~warstwę wyjściową, ponieważ metoda HET modyfikuje wyłącznie
 tę drugą część.
 
 \subsection{Zadanie klasyfikacji}
 
-W zadaniu klasyfikacji dany jest zbiór uczący
+W~zadaniu klasyfikacji dany jest zbiór uczący
 \begin{equation}
   \mathcal{D} = \{(\bm{x}_n, y_n)\}_{n=1}^{N},
 \end{equation}
-w którym $\bm{x}_n \in \R^{C \times H \times W}$ jest obrazem o $C$ kanałach (dla obrazów kolorowych $C = 3$)
-i rozmiarze $H \times W$ pikseli, a $y_n \in \{1, \dots, K\}$ jest etykietą jednej z $K$ klas. Celem jest
-znalezienie funkcji, która nowemu obrazowi $\bm{x}$ przypisze poprawną klasę. W uczeniu głębokim funkcję tę
-realizuje sieć neuronowa $f_{\bm{\theta}}$ o parametrach $\bm{\theta}$, która dla obrazu zwraca wektor
+w~którym $\bm{x}_n \in \R^{C \times H \times W}$ jest obrazem o~$C$ kanałach (dla obrazów kolorowych $C = 3$)
+i~rozmiarze $H \times W$ pikseli, a~$y_n \in \{1, \dots, K\}$ jest etykietą jednej z~$K$ klas. Celem jest
+znalezienie funkcji, która nowemu obrazowi $\bm{x}$ przypisze poprawną klasę. W~uczeniu głębokim funkcję tę
+realizuje sieć neuronowa $f_{\bm{\theta}}$ o~parametrach $\bm{\theta}$, która dla obrazu zwraca wektor
 \emph{logitów} $\bm{z} = f_{\bm{\theta}}(\bm{x}) \in \R^K$, czyli nieznormalizowanych ocen poszczególnych klas.
-Przewidywaną klasą jest ta o najwyższej ocenie:
+Przewidywaną klasą jest ta o~najwyższej ocenie:
 \begin{equation}
   \hat{y} = \argmax_{k} z_k .
 \end{equation}
 
 Wygodnie jest rozdzielić sieć na dwie części. Pierwsza, nazywana ekstraktorem cech (ang.\ \emph{backbone}),
-przekształca obraz w wektor cech $\bm{h} = g_{\bm{\theta}}(\bm{x}) \in \R^D$. Druga, warstwa wyjściowa (ang.\
-\emph{head}), zamienia cechy na logity. W standardowej sieci warstwa wyjściowa jest liniowa:
+przekształca obraz w~wektor cech $\bm{h} = g_{\bm{\theta}}(\bm{x}) \in \R^D$. Druga, warstwa wyjściowa (ang.\
+\emph{head}), zamienia cechy na logity. W~standardowej sieci warstwa wyjściowa jest liniowa:
 \begin{equation}
   \bm{z} = \bm{W}\bm{h} + \bm{b}, \qquad \bm{W} \in \R^{K \times D},\ \bm{b} \in \R^{K}.
   \label{eq:linear-head}
@@ -47,109 +48,111 @@ przy identycznej architekturze pozostałej części modelu.
 \subsection{Sieci splotowe}
 
 Podstawowym budulcem sieci przetwarzających obrazy jest warstwa splotowa. Zamiast łączyć każdy piksel wejścia
-z każdym neuronem wyjścia, jak w warstwie w pełni połączonej, warstwa splotowa przesuwa po obrazie niewielki
-filtr (typowo $3 \times 3$ piksele) i w każdym położeniu oblicza iloczyn skalarny filtra z fragmentem obrazu.
+z~każdym neuronem wyjścia, jak w~warstwie w~pełni połączonej, warstwa splotowa przesuwa po obrazie niewielki
+filtr (typowo $3 \times 3$ piksele) i~w~każdym położeniu oblicza iloczyn skalarny filtra z~fragmentem obrazu.
 Takie rozwiązanie ma dwie zalety. Po pierwsze, te same wagi są używane we wszystkich położeniach, co
-znacznie zmniejsza liczbę parametrów. Po drugie, warstwa jest ekwiwariantna względem przesunięć: przesunięcie
-obiektu na obrazie przesuwa odpowiedź warstwy, ale jej nie zmienia, co odpowiada intuicji, że kot pozostaje
-kotem niezależnie od położenia w kadrze~\cite{goodfellow2016}.
+znacznie zmniejsza liczbę parametrów. Po drugie, warstwa jest ekwiwariantna względem przesunięć: gdy obiekt
+zmienia położenie na obrazie, odpowiedź warstwy przesuwa się o~tyle samo, ale nie zmienia kształtu, co odpowiada intuicji, że kot pozostaje
+kotem niezależnie od położenia w~kadrze~\cite{goodfellow2016}.
 
-Sieć splotowa składa się z wielu takich warstw przeplatanych nieliniowymi funkcjami aktywacji (najczęściej jest to
-funkcja ReLU, ang.\ \emph{rectified linear unit}, $\mathrm{ReLU}(a) = \max(0, a)$) i operacjami zmniejszającymi rozdzielczość map cech. Kolejne warstwy
-wykrywają coraz bardziej złożone wzorce: pierwsze krawędzie i tekstury, dalsze fragmenty obiektów, ostatnie
-całe obiekty. Na końcu mapy cech są uśredniane po położeniach przestrzennych (ang.\ \emph{global average
-pooling}), co daje wektor cech $\bm{h}$. Pierwsze praktyczne zastosowanie sieci splotowych do rozpoznawania
-znaków pisma, wraz ze zbiorem MNIST, opisali LeCun i~in.~\cite{lecun1998}; przełomem w klasyfikacji
+Sieć splotowa składa się z~wielu takich warstw przeplatanych nieliniowymi funkcjami aktywacji i~operacjami
+zmniejszającymi rozdzielczość map cech. Najczęściej stosowaną funkcją aktywacji jest ReLU (ang.\
+\emph{rectified linear unit}), $\mathrm{ReLU}(a) = \max(0, a)$. Kolejne warstwy
+wykrywają coraz bardziej złożone wzorce: pierwsze -- krawędzie i~tekstury, dalsze -- fragmenty obiektów,
+ostatnie -- całe obiekty. W~sieciach ResNet mapy cech są na końcu uśredniane po położeniach przestrzennych
+(ang.\ \emph{global average pooling}), co daje wektor cech $\bm{h}$; w~małych sieciach stosuje się też
+spłaszczenie map cech i~warstwę w~pełni połączoną. Klasyczny opis sieci splotowej do rozpoznawania
+pisma, wraz ze zbiorem MNIST, przedstawili LeCun i~in.~\cite{lecun1998}; przełomem w~klasyfikacji
 fotografii był model Krizhevsky'ego i~in.\ na zbiorze ImageNet~\cite{krizhevsky2012, deng2009}. Uczenie głębokich
 sieci znacznie ułatwia normalizacja wsadowa (ang.\ \emph{batch normalization}), która standaryzuje
-aktywacje każdej warstwy na podstawie statystyk bieżącej porcji danych~\cite{ioffe2015}.
+aktywacje każdej warstwy na podstawie statystyk bieżącej porcji danych (ang.\ \emph{mini-batch})~\cite{ioffe2015}.
 
 \subsection{Sieci rezydualne}
 
 Zwiększanie głębokości sieci poprawia jej zdolność wyrażania złożonych funkcji, lecz bardzo głębokie sieci
-okazały się trudne do wytrenowania: dokładność na zbiorze uczącym zaczynała spadać wraz z dodawaniem
+okazały się trudne w~uczeniu: dokładność na zbiorze uczącym zaczynała spadać wraz z~dodawaniem
 kolejnych warstw. He i~in.~\cite{he2016} rozwiązali ten problem, wprowadzając połączenia rezydualne. Blok
 rezydualny nie uczy się bezpośrednio przekształcenia $\mathcal{H}(\bm{a})$, lecz jedynie jego różnicy
 względem wejścia:
 \begin{equation}
   \bm{a}_{l+1} = \bm{a}_l + \mathcal{F}(\bm{a}_l; \bm{\theta}_l),
 \end{equation}
-gdzie $\mathcal{F}$ to zwykle dwie warstwy splotowe z normalizacją wsadową i aktywacją ReLU. Jeśli dany blok
+gdzie $\mathcal{F}$ to zwykle dwie warstwy splotowe z~normalizacją wsadową i~aktywacją ReLU. Jeśli dany blok
 jest zbędny, wystarczy, że sieć nauczy się $\mathcal{F} \approx 0$; ponadto gradient może przepływać
-bezpośrednio przez połączenie tożsamościowe, co ułatwia uczenie. W pracy zastosowano architekturę ResNet-18,
-złożoną z ośmiu bloków rezydualnych i dającą wektor cech o wymiarze $D = 512$. Oryginalna wersja została
-zaprojektowana dla obrazów $224 \times 224$ i na początku silnie zmniejsza rozdzielczość; dla małych obrazów
-(w pracy: $64 \times 64$) stosuje się powszechnie wariant z pierwszym splotem $3 \times 3$ i bez początkowej
-warstwy łączącej (rozdział~\ref{ch:implementacja}).
+bezpośrednio przez połączenie tożsamościowe, co ułatwia uczenie. W~pracy zastosowano architekturę ResNet"=18,
+złożoną z~ośmiu bloków rezydualnych i~dającą wektor cech o~wymiarze $D = 512$. Oryginalna wersja została
+zaprojektowana dla obrazów $224 \times 224$ piksele i~na początku silnie zmniejsza rozdzielczość; dla małych obrazów
+(w~pracy: $64 \times 64$ piksele) stosuje się wariant z~pierwszym splotem $3 \times 3$ i~bez początkowej
+warstwy łączenia maksymalnego (ang.\ \emph{max pooling}), opisany w~rozdziale~\ref{ch:implementacja}.
 
 \subsection{Uczenie sieci}
 
 Parametry sieci dobiera się przez minimalizację ryzyka empirycznego, czyli średniej straty na zbiorze
-uczącym, zwykle z dodatkiem kary za duże wagi:
+uczącym, zwykle z~dodatkiem kary za duże wagi:
 \begin{equation}
   \mathcal{L}(\bm{\theta}) = \frac{1}{N} \sum_{n=1}^{N} \ell\bigl(f_{\bm{\theta}}(\bm{x}_n), y_n\bigr)
   + \frac{\lambda}{2} \lVert \bm{\theta} \rVert^2 ,
   \label{eq:erm}
 \end{equation}
-gdzie $\ell$ jest funkcją straty (podrozdział~\ref{sec:softmax}), a $\lambda$ współczynnikiem regularyzacji
+gdzie $\ell$ jest funkcją straty (podrozdział~\ref{sec:softmax}), a~$\lambda$ współczynnikiem regularyzacji
 (ang.\ \emph{weight decay}). Minimalizację prowadzi się metodą stochastycznego spadku wzdłuż gradientu (ang.\ \emph{stochastic gradient descent}, SGD):
-w każdym kroku losuje się niewielką porcję przykładów (ang.\ \emph{mini-batch}), oblicza gradient straty na
-tej porcji metodą propagacji wstecznej~\cite{rumelhart1986} i przesuwa parametry w kierunku przeciwnym do
-gradientu. W praktyce stosuje się wariant z momentem, w którym kierunek kroku jest wykładniczo ważoną średnią
+w~każdym kroku losuje się niewielką porcję danych, oblicza gradient straty na
+tej porcji metodą propagacji wstecznej~\cite{rumelhart1986} i~przesuwa parametry w~kierunku przeciwnym do
+gradientu. W~praktyce stosuje się wariant z~momentem, w~którym kierunek kroku jest wykładniczo ważoną sumą
 kolejnych gradientów:
 \begin{equation}
   \bm{v}_{t+1} = \beta \bm{v}_t + \nabla_{\bm{\theta}} \mathcal{L}_{\mathcal{B}_t}(\bm{\theta}_t), \qquad
-  \bm{\theta}_{t+1} = \bm{\theta}_t - \eta_t \bm{v}_{t+1},
+  \bm{\theta}_{t+1} = \bm{\theta}_t - \gamma_t \bm{v}_{t+1},
 \end{equation}
-gdzie $\mathcal{B}_t$ jest porcją danych, $\beta$ współczynnikiem momentu, a $\eta_t$ krokiem uczenia.
-Krok uczenia zmniejsza się w trakcie treningu; w pracy zastosowano harmonogram kosinusowy, w którym krok maleje
-od wartości początkowej $\eta_0$ do zera po krzywej $\eta_t = \frac{\eta_0}{2}\bigl(1 + \cos(\pi t / T)\bigr)$,
-gdzie $T$ jest łączną liczbą kroków~\cite{loshchilov2017}.
+gdzie $\mathcal{B}_t$ jest porcją danych, $\beta$ współczynnikiem momentu, a~$\gamma_t$ krokiem uczenia, który
+maleje w~kolejnych iteracjach. W~pracy zastosowano harmonogram kosinusowy, w~którym krok maleje od wartości
+początkowej $\gamma_0$ do zera po krzywej $\gamma_t = \frac{\gamma_0}{2}\bigl(1 + \cos(\pi t / T_{\max})\bigr)$,
+gdzie $T_{\max}$ jest łączną liczbą kroków~\cite{loshchilov2017}.
 
 Aby ograniczyć przeuczenie, czyli dopasowanie się modelu do szczegółów zbioru uczącego, które nie
-uogólniają się na nowe dane, stosuje się m.in.\ rozszerzanie danych (ang.\ \emph{data augmentation}): w każdej
-epoce obrazy są losowo przycinane i odbijane w poziomie, dzięki czemu sieć nigdy nie widzi dwa razy dokładnie
-tego samego wejścia. Dostępne dane dzieli się na trzy rozłączne części: zbiór uczący, na którym dobiera się
-parametry; zbiór walidacyjny, na którym wybiera się hiperparametry i moment zatrzymania treningu; oraz zbiór
-testowy, używany jednokrotnie do końcowej oceny. W kontekście błędnych etykiet ważne jest, że zbiory uczący
-i walidacyjny pochodzą zwykle z tego samego, zaszumionego źródła, podczas gdy rzetelna ocena wymaga
+uogólniają się na nowe dane, stosuje się m.in.\ rozszerzanie danych (ang.\ \emph{data augmentation}): w~każdej
+epoce obrazy są losowo przycinane i~odbijane w~poziomie, dzięki czemu to samo wejście praktycznie nie
+powtarza się w~kolejnych epokach. Dostępne dane dzieli się na trzy rozłączne części: zbiór uczący, na którym dobiera się
+parametry; zbiór walidacyjny, na którym wybiera się hiperparametry i~moment zakończenia uczenia; oraz zbiór
+testowy, używany jednokrotnie do końcowej oceny. W~kontekście błędnych etykiet ważne jest, że zbiory uczący
+i~walidacyjny pochodzą zwykle z~tego samego, zaszumionego źródła, podczas gdy rzetelna ocena wymaga
 czystego zbioru testowego.
 
 % =====================================================================================================
-\section{Softmax i funkcja straty}
+\section{Softmax i~funkcja straty}
 \label{sec:softmax}
 
-Sieć zwraca nieznormalizowane oceny klas, które przed porównaniem z etykietą trzeba zamienić na
-prawdopodobieństwa. Podrozdział opisuje funkcję softmax, standardową funkcję straty i jej modyfikację stosowaną
-w pracy jako metoda odniesienia. Na końcu przedstawiono interpretację funkcji softmax jako modelu z ukrytym
-szumem, z której wywodzi się metoda HET.
+Sieć zwraca nieznormalizowane oceny klas, które przed porównaniem z~etykietą trzeba zamienić na
+prawdopodobieństwa. Podrozdział opisuje funkcję softmax, standardową funkcję straty i~jej modyfikację stosowaną
+w~pracy jako metoda odniesienia. Na końcu przedstawiono interpretację funkcji softmax jako modelu z~ukrytym
+szumem, z~której wywodzi się metoda HET.
 
 \subsection{Funkcja softmax}
 
-Logity $\bm{z}$ nie są prawdopodobieństwami: mogą być ujemne i nie sumują się do jedności. Zamienia się je
+Logity $\bm{z}$ nie są prawdopodobieństwami: mogą być ujemne i~nie sumują się do jedności. Zamienia się je
 na rozkład prawdopodobieństwa nad klasami za pomocą funkcji softmax:
 \begin{equation}
   p(y = k \mid \bm{x}) = \softmax(\bm{z})_k = \frac{\exp(z_k)}{\sum_{j=1}^{K} \exp(z_j)} .
   \label{eq:softmax}
 \end{equation}
-Funkcja softmax zachowuje kolejność ocen, więc nie zmienia przewidywanej klasy, a dodanie tej samej stałej
-do wszystkich logitów nie zmienia wyniku. Często stosuje się wersję z temperaturą $\tau > 0$,
+Funkcja softmax zachowuje kolejność ocen, więc nie zmienia przewidywanej klasy, a~dodanie tej samej stałej
+do wszystkich logitów nie zmienia wyniku. Często stosuje się wersję z~temperaturą $\tau > 0$,
 $\softmax(\bm{z}/\tau)$: temperatura $\tau < 1$ wyostrza rozkład (zbliża go do wskazania jednej klasy),
-a $\tau > 1$ go spłaszcza. Temperatura odgrywa istotną rolę w metodzie HET (rozdział~\ref{ch:het}).
+a~$\tau > 1$ go spłaszcza. Temperatura odgrywa istotną rolę w~metodzie HET (rozdział~\ref{ch:het}).
 
 \subsection{Entropia krzyżowa}
 
-Standardową funkcją straty w klasyfikacji jest entropia krzyżowa (ang.\ \emph{cross-entropy}, CE) między
-rozkładem przewidywanym a rozkładem skupionym w klasie wskazanej przez etykietę:
+Standardową funkcją straty w~klasyfikacji jest entropia krzyżowa (ang.\ \emph{cross-entropy}, CE) między
+rozkładem przewidywanym a~rozkładem skupionym w~klasie wskazanej przez etykietę:
 \begin{equation}
   \ell_{\mathrm{CE}}(\bm{z}, y) = -\log \softmax(\bm{z})_y = -z_y + \log \sum_{j=1}^{K} \exp(z_j) .
   \label{eq:ce}
 \end{equation}
 Minimalizacja średniej entropii krzyżowej jest równoważna maksymalizacji wiarygodności etykiet zbioru
-uczącego w modelu, w którym etykieta ma rozkład kategoryczny o parametrach $\softmax(f_{\bm{\theta}}(\bm{x}))$.
+uczącego w~modelu, w~którym etykieta ma rozkład kategoryczny o~parametrach $\softmax(f_{\bm{\theta}}(\bm{x}))$.
 Ta interpretacja ma ważną konsekwencję: jeśli etykiety są zaszumione, model uczony entropią krzyżową
-dopasowuje rozkład \emph{zaszumionych} etykiet $p(\ynoisy \mid \bm{x})$, a nie rozkład prawdziwych klas
-$p(\ytrue \mid \bm{x})$. Metody opisane w rozdziale~\ref{ch:metody} różnią się m.in.\ tym, w jaki sposób
+dopasowuje rozkład \emph{zaszumionych} etykiet $p(\ynoisy \mid \bm{x})$, a~nie rozkład prawdziwych klas
+$p(\ytrue \mid \bm{x})$. Metody opisane w~rozdziale~\ref{ch:metody} różnią się m.in.\ tym, w~jaki sposób
 próbują rozdzielić te dwa rozkłady.
 
 Gradient entropii krzyżowej względem logitów ma prostą postać:
@@ -157,77 +160,77 @@ Gradient entropii krzyżowej względem logitów ma prostą postać:
   \frac{\partial \ell_{\mathrm{CE}}}{\partial z_k} = \softmax(\bm{z})_k - [k = y] ,
   \label{eq:ce-grad}
 \end{equation}
-gdzie $[k = y]$ wynosi 1, gdy $k = y$, i 0 w przeciwnym przypadku. Gradient zanika dopiero wtedy, gdy model przypisze etykiecie prawdopodobieństwo bliskie jedności. Przykład
-z błędną etykietą jest więc ,,ciągnięty'' w stronę tej etykiety z siłą tym większą, im bardziej model jest
-przekonany o klasie poprawnej. Przy tym strata nie rozróżnia pomyłek wiarygodnych (kot opisany jako ryś)
-i absurdalnych (kot opisany jako ciężarówka): w obu przypadkach gradient zależy wyłącznie od
-prawdopodobieństwa przypisanego etykiecie.
+gdzie $[k = y]$ wynosi 1, gdy $k = y$, i~0 w~przeciwnym przypadku. Gradient zanika dopiero wtedy, gdy model przypisze etykiecie prawdopodobieństwo bliskie jedności.
+Przewidywanie modelu dla przykładu z~błędną etykietą jest więc przesuwane w~stronę tej etykiety z~siłą tym
+większą, im bardziej model jest
+przekonany o~klasie poprawnej. Przy tym strata nie rozróżnia pomyłek wiarygodnych (kot opisany jako ryś)
+i~absurdalnych (kot opisany jako ciężarówka): w~obu przypadkach wartość straty i~składowa gradientu dla klasy
+etykiety zależą wyłącznie od prawdopodobieństwa przypisanego etykiecie.
 
 \subsection{Wygładzanie etykiet}
 
 Prostą modyfikacją entropii krzyżowej jest wygładzanie etykiet (ang.\ \emph{label smoothing},
-LS)~\cite{szegedy2016}. Zamiast rozkładu skupionego w jednej klasie jako cel przyjmuje się mieszaninę
+LS)~\cite{szegedy2016}. Zamiast rozkładu skupionego w~jednej klasie jako cel przyjmuje się mieszaninę
 \begin{equation}
   \bm{q} = (1 - \alpha)\,\bm{e}_y + \frac{\alpha}{K}\,\bm{1}, \qquad
   \ell_{\mathrm{LS}}(\bm{z}, y) = -\sum_{k=1}^{K} q_k \log \softmax(\bm{z})_k ,
 \end{equation}
-gdzie $\bm{e}_y$ jest wektorem z jedynką na pozycji $y$, a $\alpha \in [0, 1)$ siłą wygładzania (w pracy
+gdzie $\bm{e}_y$ jest wektorem z~jedynką na pozycji $y$, a~$\alpha \in [0, 1)$ siłą wygładzania (w~pracy
 $\alpha = 0{,}1$). Model nie jest wtedy nagradzany za przypisanie którejkolwiek klasie prawdopodobieństwa
-równego jedności, co ogranicza nadmierną pewność przewidywań i zwykle poprawia ich kalibrację~\cite{muller2019}.
-Wygładzanie etykiet jest jedną z metod odniesienia w eksperymentach.
+równego jedności, co ogranicza nadmierną pewność przewidywań i~zwykle poprawia ich kalibrację~\cite{muller2019}.
+Wygładzanie etykiet jest jedną z~metod odniesienia w~eksperymentach.
 
-\subsection{Softmax jako model z ukrytym szumem}
+\subsection{Softmax jako model z~ukrytym szumem}
 \label{sec:gumbel}
 
-Funkcję softmax można wyprowadzić z modelu, w którym etykieta powstaje jako wybór klasy o największej
+Funkcję softmax można wyprowadzić z~modelu, w~którym etykieta powstaje jako wybór klasy o~największej
 ,,użyteczności'' zaburzonej losowym szumem. Niech
 \begin{equation}
-  u_k = z_k + \varepsilon_k, \qquad \ynoisy = \argmax_{k} u_k ,
+  u_k = z_k + g_k, \qquad \ynoisy = \argmax_{k} u_k ,
   \label{eq:latent}
 \end{equation}
-gdzie $\varepsilon_1, \dots, \varepsilon_K$ są niezależnymi zmiennymi losowymi o standardowym rozkładzie
+gdzie $g_1, \dots, g_K$ są niezależnymi zmiennymi losowymi o~standardowym rozkładzie
 Gumbela. Wówczas prawdopodobieństwo wyboru klasy $k$ wynosi dokładnie $\softmax(\bm{z})_k$. Wynik ten jest znany
-z ekonometrii jako wielomianowy model logitowy~\cite{mcfadden1974}. Z tej perspektywy standardowa sieć
-zakłada, że szum zaburzający oceny klas jest \emph{taki sam dla każdego obrazu} i \emph{niezależny między
-klasami}. Oba założenia są sprzeczne z charakterem rzeczywistych błędów etykiet opisanym we wstępie.
-Collier i~in.~\cite{collier2021} rozwijają właśnie ten model: zastępują szum Gumbela szumem normalnym,
-którego wariancja i korelacje między klasami zależą od obrazu. Prowadzi to bezpośrednio do metody HET.
+z~ekonometrii jako wielomianowy model logitowy~\cite{mcfadden1974}. Z~tej perspektywy standardowa sieć
+zakłada, że szum zaburzający oceny klas jest \emph{taki sam dla każdego obrazu} i~\emph{niezależny między
+klasami}. Oba założenia są sprzeczne z~charakterem rzeczywistych błędów etykiet opisanym w~podrozdziale~\ref{sec:problem}.
+Collier i~in.~\cite{collier2021} rozwijają właśnie ten model: uzupełniają szum Gumbela o~szum normalny,
+którego wariancja i~korelacje między klasami zależą od obrazu. Prowadzi to bezpośrednio do metody HET.
 
 % =====================================================================================================
-\section{Rodzaje niepewności w modelach}
+\section{Rodzaje niepewności w~modelach}
 \label{sec:niepewnosc}
 
 Błędne etykiety sprawiają, że nawet najlepszy model nie może być pewny każdej odpowiedzi. Podrozdział
-porządkuje rodzaje niepewności występujące w modelach probabilistycznych i wskazuje, którego z nich dotyczy
-praca. Omówiono w nim także sposób sprawdzania, czy deklarowana przez model pewność jest wiarygodna.
+porządkuje rodzaje niepewności występujące w~modelach probabilistycznych i~wskazuje, którego z~nich dotyczy
+praca. Omówiono w~nim także sposób sprawdzania, czy deklarowana przez model pewność jest wiarygodna.
 
-\subsection{Niepewność aleatoryczna i epistemiczna}
+\subsection{Niepewność aleatoryczna i~epistemiczna}
 
-W modelowaniu probabilistycznym rozróżnia się dwa źródła niepewności. Niepewność \emph{aleatoryczna}
-(łac.\ \emph{alea} -- kość do gry) wynika z losowości samych danych: nawet nieskończenie duży zbiór uczący nie
-pozwoli przewidzieć etykiety obrazu, który jest z natury niejednoznaczny, ani etykiety, którą człowiek nadał
-z pomyłką. Niepewność \emph{epistemiczna} (gr.\ \emph{episteme} -- wiedza) wynika z niewiedzy modelu:
-z ograniczonej liczby przykładów lub z tego, że dany obraz różni się od wszystkiego, co model widział
-w treningu. Niepewność epistemiczną można zmniejszyć, zbierając więcej danych; aleatorycznej -- nie.
-Rozróżnienie to ma długą historię w analizie niezawodności i ryzyka w naukach
-inżynierskich~\cite{derkiureghian2009}. Kendall i Gal~\cite{kendall2017} połączyli oba rodzaje niepewności
-w jednym podejściu dla zadań widzenia komputerowego i pokazali, jak modelować każdą z nich w głębokich sieciach.
-
-Szum etykiet jest przykładem niepewności aleatorycznej: błędna etykieta jest cechą danych, a nie modelu.
+W~modelowaniu probabilistycznym rozróżnia się dwa źródła niepewności. Niepewność \emph{aleatoryczna}
+(łac.\ \emph{alea} -- kość do gry) wynika z~losowości samych danych: nawet nieskończenie duży zbiór uczący nie
+pozwoli przewidzieć etykiety obrazu, który jest z~natury niejednoznaczny, ani etykiety, którą człowiek nadał
+z~pomyłką. Niepewność \emph{epistemiczna} (gr.\ \emph{episteme} -- wiedza) wynika z~niewiedzy modelu:
+z~ograniczonej liczby przykładów lub z~tego, że dany obraz różni się od wszystkiego, co model widział
+podczas uczenia. Niepewność epistemiczną można zmniejszyć, zbierając więcej danych; aleatorycznej -- nie.
+Rozróżnienie to ma długą historię w~analizie niezawodności i~ryzyka w~naukach
+inżynierskich~\cite{derkiureghian2009}. Kendall i~Gal~\cite{kendall2017} połączyli oba rodzaje niepewności
+w~jednym podejściu dla zadań widzenia komputerowego i~pokazali, jak modelować każdą z~nich w~głębokich sieciach.
+Szum etykiet jest przykładem niepewności aleatorycznej: błędna etykieta jest cechą danych, a~nie modelu.
 Niniejsza praca dotyczy wyłącznie tego rodzaju niepewności.
 
-\subsection{Niepewność homo- i heteroskedastyczna}
+\subsection{Niepewność homo- i~heteroskedastyczna}
 
 Niepewność aleatoryczna może mieć charakter \emph{homoskedastyczny}, gdy jej poziom jest taki sam dla
-wszystkich wejść, lub \emph{heteroskedastyczny}, gdy zależy od wejścia. W regresji odpowiada to
-założeniu stałej lub zmiennej wariancji błędu. W klasyfikacji obrazów niepewność etykiety jest wyraźnie
-heteroskedastyczna: ostre zdjęcie kota w typowej pozie zostanie poprawnie opisane niemal zawsze, podczas gdy
-nocne, nieostre ujęcie dzikiego kota może z dużym prawdopodobieństwem zostać opisane jako ryś.
+wszystkich wejść, lub \emph{heteroskedastyczny}, gdy zależy od wejścia. W~regresji odpowiada to
+założeniu stałej lub zmiennej wariancji błędu. W~klasyfikacji obrazów niepewność etykiety jest wyraźnie
+heteroskedastyczna: ostre zdjęcie kota w~typowej pozie zostanie poprawnie opisane niemal zawsze, podczas gdy
+nocne, nieostre ujęcie dzikiego kota może z~dużym prawdopodobieństwem zostać opisane jako ryś.
 
-Kendall i Gal~\cite{kendall2017} zaproponowali modelowanie heteroskedastycznej niepewności w klasyfikacji
-przez dodanie do logitów szumu normalnego o wariancji przewidywanej przez sieć dla każdego obrazu
-i każdej klasy osobno. Collier i~in.\ rozwinęli to podejście jako metodę uczenia z zaszumionymi
-etykietami~\cite{collier2020}, a następnie rozszerzyli je o korelacje między klasami~\cite{collier2021}
+Kendall i~Gal~\cite{kendall2017} zaproponowali modelowanie heteroskedastycznej niepewności w~klasyfikacji
+przez dodanie do logitów szumu normalnego o~wariancji przewidywanej przez sieć dla każdego obrazu
+i~każdej klasy osobno. Collier i~in.\ rozwinęli to podejście jako metodę uczenia z~zaszumionymi
+etykietami~\cite{collier2020}, a~następnie rozszerzyli je o~korelacje między klasami~\cite{collier2021}
 (rozdział~\ref{ch:het}).
 
 \subsection{Kalibracja}
@@ -236,180 +239,183 @@ etykietami~\cite{collier2020}, a następnie rozszerzyli je o korelacje między k
 Od modelu probabilistycznego oczekuje się nie tylko trafnych odpowiedzi, lecz także wiarygodnej oceny
 własnej pewności. Model jest \emph{dobrze skalibrowany}, jeśli spośród przykładów, którym przypisał
 pewność $p$, poprawnie sklasyfikował ułamek równy $p$. Guo i~in.~\cite{guo2017} pokazali, że nowoczesne
-głębokie sieci są zwykle nadmiernie pewne siebie. Do pomiaru kalibracji stosuje się oczekiwany błąd
+głębokie sieci zwykle zawyżają pewność swoich przewidywań. Do pomiaru kalibracji stosuje się oczekiwany błąd
 kalibracji (ang.\ \emph{expected calibration error}, ECE). Przykłady zbioru testowego dzieli się według
-pewności modelu $\hat{p}_n = \max_k p(y = k \mid \bm{x}_n)$ na $M$ przedziałów $B_1, \dots, B_M$ o równej
-szerokości (w pracy $M = 15$) i oblicza
+pewności modelu $c_n = \max_k p(y = k \mid \bm{x}_n)$ na $M$ przedziałów $B_1, \dots, B_M$ o~równej
+szerokości (w~pracy $M = 15$) i~oblicza
 \begin{equation}
-  \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N} \,\bigl| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \bigr| ,
+  \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N_{\mathrm{test}}} \,\bigl| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \bigr| ,
   \label{eq:ece}
 \end{equation}
-gdzie $\mathrm{acc}(B_m)$ jest dokładnością, a $\mathrm{conf}(B_m)$ średnią pewnością w przedziale $B_m$.
-Graficzną postacią tej miary jest wykres niezawodności, przedstawiający dokładność w funkcji pewności;
+gdzie $N_{\mathrm{test}}$ jest liczbą przykładów testowych, $\mathrm{acc}(B_m)$ -- dokładnością,
+a~$\mathrm{conf}(B_m)$ -- średnią pewnością w~przedziale $B_m$.
+Graficzną postacią tej miary jest wykres niezawodności, przedstawiający dokładność w~funkcji pewności;
 model idealnie skalibrowany leży na przekątnej. Uzupełniającą miarą jest średnia ujemna log-wiarygodność
 poprawnych klas na zbiorze testowym (ang.\ \emph{negative log-likelihood}, NLL), która równocześnie
-nagradza trafność i karze nadmierną pewność przy błędnych odpowiedziach.
+nagradza trafność i~karze nadmierną pewność przy błędnych odpowiedziach.
 
 % =====================================================================================================
 \section{Rodzaje szumu etykiet}
 \label{sec:szum}
 
-Skuteczność metod uczenia z błędnymi etykietami zależy od tego, w jaki sposób powstają błędy. Podrozdział
-przedstawia formalny model szumu etykiet i jego klasyfikację, a następnie omawia rodzaj szumu występujący
-w rzeczywistych zbiorach danych.
+Skuteczność metod uczenia z~błędnymi etykietami zależy od tego, w~jaki sposób powstają błędy. W~podrozdziale
+omówiono formalny model szumu etykiet i~jego klasyfikację, a~następnie rodzaj szumu występujący
+w~rzeczywistych zbiorach danych.
 
 \subsection{Model szumu}
 
-Niech $y$ oznacza prawdziwą klasę obrazu $\bm{x}$, a $\ynoisy$ etykietę zapisaną w zbiorze danych.
-Szum etykiet opisuje rozkład warunkowy $p(\ynoisy \mid y, \bm{x})$. Frénay i Verleysen~\cite{frenay2014}
-wyróżniają trzy rodzaje szumu w zależności od tego, od czego zależy prawdopodobieństwo błędu:
+Niech $y$ oznacza prawdziwą klasę obrazu $\bm{x}$, a~$\ynoisy$ etykietę zapisaną w~zbiorze danych.
+Szum etykiet opisuje rozkład warunkowy $p(\ynoisy \mid y, \bm{x})$. Frénay i~Verleysen~\cite{frenay2014}
+wyróżniają trzy rodzaje szumu w~zależności od tego, od czego zależy prawdopodobieństwo błędu:
 \begin{itemize}
   \item \textbf{NCAR} (ang.\ \emph{noisy completely at random}) -- błąd nie zależy ani od klasy, ani od obrazu;
-        etykieta z ustalonym prawdopodobieństwem $\eta$ zostaje zamieniona na losową inną klasę. Jest to tzw.\
+        etykieta z~ustalonym prawdopodobieństwem $\eta$ zostaje zamieniona na losową inną klasę. Jest to tzw.\
         szum symetryczny;
   \item \textbf{NAR} (ang.\ \emph{noisy at random}) -- błąd zależy od prawdziwej klasy, ale nie od obrazu;
-        np.\ jedynki są często zamieniane na siódemki, a zera nie są mylone wcale;
+        np.\ jedynki są często zamieniane na siódemki, a~zera nie są mylone wcale;
   \item \textbf{NNAR} (ang.\ \emph{noisy not at random}) -- błąd zależy zarówno od prawdziwej klasy, jak
-        i od cech obrazu; np.\ zamiana jedynki na siódemkę jest tym bardziej prawdopodobna, im bardziej
+        i~od cech obrazu; np.\ zamiana jedynki na siódemkę jest tym bardziej prawdopodobna, im bardziej
         dana jedynka przypomina siódemkę.
 \end{itemize}
 
-Szum typu NAR wygodnie opisuje macierz przejść $\bm{T} \in [0, 1]^{K \times K}$ o elementach
+Szum typu NAR wygodnie opisuje się macierzą przejść $\bm{T} \in [0, 1]^{K \times K}$ o~elementach
 \begin{equation}
   T_{ij} = p(\ynoisy = j \mid y = i),
   \label{eq:transition}
 \end{equation}
-w której wiersze sumują się do jedności. Rozkład zaszumionych etykiet jest wtedy związany z rozkładem
+w~której wiersze sumują się do jedności. Rozkład zaszumionych etykiet jest wtedy związany z~rozkładem
 prawdziwych klas zależnością $p(\ynoisy = j \mid \bm{x}) = \sum_i T_{ij}\, p(y = i \mid \bm{x})$.
-Dla szumu symetrycznego o sile $\eta$ macierz ma postać $T_{ii} = 1 - \eta$ oraz $T_{ij} = \eta / (K - 1)$
-dla $i \neq j$. Dla szumu w parach (ang.\ \emph{pair flip}) każda klasa $i$ ma jednego ,,partnera'' $\pi(i)$
-i $T_{ii} = 1 - \eta$, $T_{i\pi(i)} = \eta$. W przypadku szumu NNAR macierz przejść zależy od obrazu,
-$\bm{T} = \bm{T}(\bm{x})$, co czyni go najtrudniejszym do modelowania.
+Dla szumu symetrycznego o~sile $\eta$ macierz ma postać $T_{ii} = 1 - \eta$ oraz $T_{ij} = \eta / (K - 1)$
+dla $i \neq j$. Dla szumu w~parach (ang.\ \emph{pair flip}) każda klasa $i$ ma jednego ,,partnera'' $\pi(i)$
+i~$T_{ii} = 1 - \eta$, $T_{i\pi(i)} = \eta$. W~przypadku szumu NNAR macierz przejść zależy od obrazu,
+$\bm{T} = \bm{T}(\bm{x})$, co czyni go najtrudniejszym do modelowania. Szum w~parach ma przy tym naturalne
+ograniczenie: przy $\eta = 0{,}5$ klasy w~parze stają się w~zaszumionych etykietach nierozróżnialne, a~przy
+$\eta > 0{,}5$ klasa partnerska dominuje nad prawdziwą. Eksperymenty z~tym rodzajem szumu prowadzi się więc
+przy $\eta < 0{,}5$.
 
-Szum w parach ma naturalne ograniczenie: gdy $\eta \geq 0{,}5$, w zaszumionych etykietach klasa partnerska
-dominuje nad prawdziwą i klasy stają się nierozróżnialne bez dodatkowej wiedzy. Eksperymenty z tym rodzajem
-szumu prowadzi się więc przy $\eta < 0{,}5$.
+\subsection{Szum w~rzeczywistych danych}
 
-\subsection{Szum w rzeczywistych danych}
-
-Rzeczywiste błędy ludzi są najczęściej szumem typu NNAR. Dotyczą klas podobnych wizualnie i trudnych
-przykładów, a ich struktura jest silnie skorelowana: dla danego obrazu prawdopodobieństwo pomyłki rozkłada się
-na niewielką liczbę ,,konkurencyjnych'' klas. Zbiór ANIMAL-10N~\cite{song2019selfie}, użyty w pracy,
-zbudowano celowo z pięciu par łatwych do pomylenia zwierząt (m.in.\ kot i ryś, wilk i kojot), a jego
-etykiety nadali ludzie, co dało około 8\% błędów. Zbiory CIFAR-10N i CIFAR-100N~\cite{wei2022} zawierają
-ponownie zebrane ludzkie etykiety zbiorów CIFAR i pokazują, że poziom szumu zależy silnie od sposobu
+Rzeczywiste błędy ludzi są najczęściej szumem typu NNAR. Dotyczą klas podobnych wizualnie i~trudnych
+przykładów, a~ich struktura jest silnie skorelowana: dla danego obrazu prawdopodobieństwo pomyłki rozkłada się
+na niewielką liczbę ,,konkurencyjnych'' klas. Zbiór ANIMAL"=10N~\cite{song2019selfie}, użyty w~pracy,
+zbudowano celowo z~pięciu par łatwych do pomylenia zwierząt (m.in.\ kot i~ryś, wilk i~kojot), a~jego
+etykiety nadali ludzie, co dało około 8\% błędów. Zbiory CIFAR"=10N i~CIFAR"=100N~\cite{wei2022} zawierają
+ponownie zebrane ludzkie etykiety zbiorów CIFAR i~pokazują, że poziom szumu zależy silnie od sposobu
 agregacji odpowiedzi kilku osób.
 
-W rzeczywistych zastosowaniach zbiór walidacyjny pochodzi zwykle z tego samego źródła co zbiór uczący, a więc
-jest równie zaszumiony. Dobór hiperparametrów i moment zatrzymania treningu trzeba wtedy wybierać na
-podstawie zaszumionych etykiet. Ten realistyczny scenariusz przyjęto w eksperymentach: walidacja jest
-zaszumiona, a czysty zbiór testowy używany jest wyłącznie do końcowej oceny.
+W~rzeczywistych zastosowaniach zbiór walidacyjny pochodzi zwykle z~tego samego źródła co zbiór uczący, a~więc
+jest równie zaszumiony. Hiperparametry i~moment zakończenia uczenia trzeba wtedy wybierać na podstawie
+zaszumionych etykiet. Ten realistyczny scenariusz przyjęto w~eksperymentach: walidacja jest
+zaszumiona, a~czysty zbiór testowy używany jest wyłącznie do końcowej oceny.
 
 % =====================================================================================================
 \section{Zapamiętywanie błędnych etykiet przez sieci}
 \label{sec:zapamietywanie}
 
-Głębokie sieci mają liczbę parametrów porównywalną z liczbą przykładów uczących lub od niej większą
-(ResNet-18 ma około 11 milionów parametrów). Zhang i~in.~\cite{zhang2017} pokazali, że taka sieć potrafi
+Głębokie sieci mają liczbę parametrów porównywalną z~liczbą przykładów uczących lub od niej większą
+(ResNet"=18 ma około 11 milionów parametrów). Zhang i~in.~\cite{zhang2017} pokazali, że taka sieć potrafi
 osiągnąć zerowy błąd na zbiorze uczącym nawet wtedy, gdy wszystkie etykiety zastąpi się losowymi.
-Sieć może więc nauczyć się każdej etykiety na pamięć, niezależnie od tego, czy jest ona zgodna z treścią
+Sieć może więc nauczyć się każdej etykiety na pamięć, niezależnie od tego, czy jest ona zgodna z~treścią
 obrazu.
 
-Arpit i~in.~\cite{arpit2017} zauważyli jednak, że kolejność uczenia nie jest przypadkowa. W pierwszej fazie
-treningu sieć uczy się wzorców wspólnych dla wielu przykładów, a więc wzorców wynikających z poprawnych
-etykiet; przykłady z błędnymi etykietami są wtedy klasyfikowane zgodnie z ich prawdziwą klasą. Dopiero
-w dalszej fazie, gdy łatwe wzorce są już opanowane, sieć zaczyna dopasowywać się do pojedynczych,
-nietypowych przykładów, w tym do błędnych etykiet. W efekcie dokładność na czystym zbiorze testowym zwykle
-najpierw rośnie, a potem spada, gdy model zaczyna zapamiętywać szum.
+Arpit i~in.~\cite{arpit2017} zauważyli jednak, że kolejność uczenia nie jest przypadkowa. W~pierwszej fazie
+uczenia sieć uczy się wzorców wspólnych dla wielu przykładów, a~więc wzorców wynikających z~poprawnych
+etykiet; przykłady z~błędnymi etykietami są wtedy klasyfikowane zgodnie z~ich prawdziwą klasą. Dopiero
+w~dalszej fazie, gdy łatwe wzorce są już opanowane, sieć zaczyna dopasowywać się do pojedynczych,
+nietypowych przykładów, w~tym do błędnych etykiet. W~efekcie dokładność na czystym zbiorze testowym zwykle
+najpierw rośnie, a~potem spada, gdy model zaczyna zapamiętywać szum.
 
 Zjawisko to ma dwie konsekwencje metodyczne. Po pierwsze, wynik modelu zależy silnie od momentu zakończenia
-treningu, dlatego w literaturze o szumie etykiet raportuje się zarówno dokładność w epoce najlepszej według
-walidacji, jak i w ostatniej epoce; różnica między nimi mierzy stopień zapamiętania szumu~\cite{song2023}.
+uczenia, dlatego w~literaturze o~szumie etykiet raportuje się zarówno dokładność w~stanie najlepszym według
+walidacji, jak i~w~ostatniej epoce; różnica między nimi mierzy stopień zapamiętania szumu~\cite{song2023}.
 Po drugie, stopień zapamiętania można mierzyć bezpośrednio, gdy wiadomo, które etykiety są błędne: jako
-odsetek przykładów z błędną etykietą, dla których model przewiduje właśnie tę błędną etykietę. Obie miary
-zastosowano w rozdziale~\ref{ch:eksperymenty}.
+odsetek przykładów z~błędną etykietą, dla których model przewiduje właśnie tę błędną etykietę. Obie miary
+zastosowano w~rozdziale~\ref{ch:eksperymenty}.
 
 % =====================================================================================================
 \section{Potrzebne narzędzia matematyczne}
 \label{sec:matematyka}
 
-Metoda HET łączy kilka narzędzi rachunku prawdopodobieństwa i obliczeń numerycznych. Podrozdział przedstawia
-je w kolejności, w jakiej pojawiają się w opisie metody: wielowymiarowy rozkład normalny, przybliżanie
-wartości oczekiwanych metodą Monte Carlo, reparametryzację i stabilne obliczanie logarytmów. Ostatnia część
+Metoda HET łączy kilka narzędzi rachunku prawdopodobieństwa i~obliczeń numerycznych. Podrozdział przedstawia
+je w~kolejności, w~jakiej pojawiają się w~opisie metody: wielowymiarowy rozkład normalny, przybliżanie
+wartości oczekiwanych metodą Monte Carlo, reparametryzację i~stabilne obliczanie logarytmów. Ostatnia część
 opisuje miarę jakości wskazywania błędnych etykiet.
 
 \subsection{Wielowymiarowy rozkład normalny}
 
-Wektor losowy $\bm{u} \in \R^K$ ma wielowymiarowy rozkład normalny $\N(\bm{\mu}, \bm{\Sigma})$ o wektorze
-średnich $\bm{\mu}$ i macierzy kowariancji $\bm{\Sigma}$, jeśli jego gęstość wynosi
+Wektor losowy $\bm{u} \in \R^K$ o~wielowymiarowym rozkładzie normalnym $\N(\bm{\mu}, \bm{\Sigma})$,
+o~wektorze średnich $\bm{\mu}$ i~dodatnio określonej macierzy kowariancji $\bm{\Sigma}$, ma gęstość
 \begin{equation}
   p(\bm{u}) = \frac{1}{(2\pi)^{K/2} \det(\bm{\Sigma})^{1/2}}
   \exp\!\Bigl(-\tfrac{1}{2} (\bm{u} - \bm{\mu})^{\top} \bm{\Sigma}^{-1} (\bm{u} - \bm{\mu})\Bigr) .
 \end{equation}
-Macierz kowariancji jest symetryczna i dodatnio półokreślona. Na przekątnej zawiera wariancje
-poszczególnych współrzędnych, $\Sigma_{kk} = \mathrm{Var}(u_k)$, a poza nią kowariancje
+Każda macierz kowariancji jest symetryczna i~dodatnio półokreślona; w~metodzie HET jest dodatnio określona
+dzięki $\bm{d} > \bm{0}$ (podrozdział~\ref{sec:het-kowariancja}). Na przekątnej zawiera wariancje
+poszczególnych współrzędnych, $\Sigma_{kk} = \mathrm{Var}(u_k)$, a~poza nią kowariancje
 $\Sigma_{ij} = \mathrm{Cov}(u_i, u_j)$. Ponieważ kowariancje zależą od skali zmiennych, do interpretacji
 używa się współczynników korelacji
 \begin{equation}
   \rho_{ij} = \frac{\Sigma_{ij}}{\sqrt{\Sigma_{ii}\,\Sigma_{jj}}} \in [-1, 1] .
   \label{eq:corr}
 \end{equation}
-W kontekście metody HET silnie ujemna korelacja ocen dwóch klas oznacza, że gdy losowo rośnie ocena jednej
-klasy, ocena drugiej maleje, a więc klasy te ,,wymieniają się'' miejscami. Jest to dokładnie zachowanie
-pary klas, które są ze sobą mylone.
+W~kontekście metody HET silnie ujemna korelacja ocen dwóch klas oznacza, że gdy losowo rośnie ocena jednej
+klasy, ocena drugiej maleje, co sprzyja zamianie ich kolejności. Takiego zachowania można oczekiwać od pary
+klas, które są ze sobą mylone. Związek korelacji z~częstością zamian omówiono
+w~podrozdziale~\ref{sec:het-interpretacja}.
 
 Kluczową własnością rozkładu normalnego jest zachowanie przy przekształceniach afinicznych. Jeśli
-$\bm{\varepsilon} \sim \N(\bm{0}, \bm{I}_M)$, a $\bm{A} \in \R^{K \times M}$, to
+$\bm{\varepsilon} \sim \N(\bm{0}, \bm{I}_L)$, a~$\bm{A} \in \R^{K \times L}$, to
 \begin{equation}
   \bm{u} = \bm{\mu} + \bm{A}\bm{\varepsilon} \ \sim\ \N(\bm{\mu},\, \bm{A}\bm{A}^{\top}) .
   \label{eq:affine}
 \end{equation}
-Pozwala to losować wektory o zadanej kowariancji, mając jedynie generator niezależnych liczb o standardowym
-rozkładzie normalnym. W szczególności, jeśli $\bm{A} = [\,\bm{V} \;\; \diag(\bm{d})\,]$ dla
-$\bm{V} \in \R^{K \times R}$ i $\bm{d} \in \R^K$, to $\bm{A}\bm{A}^{\top} = \bm{V}\bm{V}^{\top} + \diag(\bm{d}^2)$.
-Taka postać kowariancji, suma macierzy niskiego rzędu i macierzy diagonalnej, znana z analizy czynnikowej,
+Pozwala to losować wektory o~zadanej kowariancji przy użyciu jedynie generatora niezależnych liczb
+o~standardowym rozkładzie normalnym. W~szczególności, jeśli $\bm{A} = [\,\bm{V} \;\; \diag(\bm{d})\,]$ dla
+$\bm{V} \in \R^{K \times R}$ i~$\bm{d} \in \R^K$, to $\bm{A}\bm{A}^{\top} = \bm{V}\bm{V}^{\top} + \diag(\bm{d}^2)$.
+Taka postać kowariancji, suma macierzy niskiego rzędu i~macierzy diagonalnej, znana z~analizy czynnikowej,
 jest podstawą metody HET (rozdział~\ref{ch:het}).
 
 \subsection{Metoda Monte Carlo}
 
-Wiele wielkości w modelach probabilistycznych ma postać wartości oczekiwanej, której nie da się obliczyć
-analitycznie. Metoda Monte Carlo przybliża ją średnią z próby:
+Wiele wielkości w~modelach probabilistycznych ma postać wartości oczekiwanej, której nie da się obliczyć
+analitycznie. Metoda Monte Carlo przybliża ją średnią z~próby:
 \begin{equation}
   \E_{\bm{u} \sim p}\bigl[g(\bm{u})\bigr] \approx \frac{1}{S} \sum_{s=1}^{S} g(\bm{u}_s), \qquad
   \bm{u}_s \sim p .
   \label{eq:mc}
 \end{equation}
-Estymator ten jest nieobciążony, a jego odchylenie standardowe maleje proporcjonalnie do $1/\sqrt{S}$.
-Należy jednak pamiętać, że funkcja nieliniowa estymatora nie jest już nieobciążona. W szczególności
-z nierówności Jensena wynika, że logarytm średniej z próby zaniża w oczekiwaniu logarytm wartości
+Estymator ten jest nieobciążony, a~jego odchylenie standardowe maleje proporcjonalnie do $1/\sqrt{S}$.
+Należy jednak pamiętać, że nieliniowa funkcja estymatora nieobciążonego zwykle nie jest już nieobciążonym
+estymatorem. W~szczególności
+z~nierówności Jensena wynika, że logarytm średniej z~próby zaniża w~oczekiwaniu logarytm wartości
 oczekiwanej:
 \begin{equation}
   \E\Bigl[\log \tfrac{1}{S} \textstyle\sum_{s} g(\bm{u}_s)\Bigr] \leq \log \E\bigl[g(\bm{u})\bigr] ,
 \end{equation}
-a obciążenie maleje wraz ze wzrostem $S$. Ma to znaczenie dla metody HET, w której funkcja straty jest
-logarytmem prawdopodobieństwa szacowanego metodą Monte Carlo; w pracy, podobnie jak w oryginalnym
-artykule, stosowano $S = 1000$ losowań.
+a~obciążenie maleje wraz ze wzrostem $S$. Ma to znaczenie dla metody HET, w~której funkcja straty jest
+logarytmem prawdopodobieństwa szacowanego metodą Monte Carlo; w~pracy stosowano $S = 1000$ losowań
+(podrozdział~\ref{sec:het-mc}).
 
 \subsection{Reparametryzacja}
 
-Aby uczyć parametry rozkładu, z którego się losuje, metodą gradientową, potrzebny jest gradient wyniku
+Aby wyznaczać parametry rozkładu, z~którego się losuje, metodą gradientową, potrzebny jest gradient wyniku
 losowania względem tych parametrów. Umożliwia to technika reparametryzacji (ang.\ \emph{reparameterization trick})~\cite{kingma2014}: zamiast losować
-$\bm{u}$ bezpośrednio z $\N(\bm{\mu}, \bm{\Sigma})$, losuje się szum $\bm{\varepsilon} \sim \N(\bm{0}, \bm{I})$
-niezależny od parametrów i wyznacza $\bm{u}$ wzorem~\eqref{eq:affine}. Losowość jest wtedy ,,odsunięta'' od
-parametrów, a $\bm{u}$ jest różniczkowalną funkcją $\bm{\mu}$ i $\bm{A}$, więc gradient można obliczyć
+$\bm{u}$ bezpośrednio z~$\N(\bm{\mu}, \bm{\Sigma})$, losuje się szum $\bm{\varepsilon} \sim \N(\bm{0}, \bm{I})$
+niezależny od parametrów i~wyznacza $\bm{u}$ wzorem~\eqref{eq:affine}. Losowość jest wtedy ,,odsunięta'' od
+parametrów, a~$\bm{u}$ jest różniczkowalną funkcją $\bm{\mu}$ i~$\bm{A}$, więc gradient można obliczyć
 zwykłą propagacją wsteczną.
 
 \subsection{Stabilne obliczanie logarytmu sumy wykładników}
 
-Obliczenia na prawdopodobieństwach w sieciach neuronowych prowadzi się w dziedzinie logarytmów, ponieważ
-bardzo małe prawdopodobieństwa nie mieszczą się w zakresie liczb zmiennoprzecinkowych. Podstawową
-operacją jest logarytm sumy wykładników, obliczany w postaci stabilnej numerycznie:
+Obliczenia na prawdopodobieństwach w~sieciach neuronowych prowadzi się w~dziedzinie logarytmów, ponieważ
+bardzo małe prawdopodobieństwa nie mieszczą się w~zakresie liczb zmiennoprzecinkowych. Podstawową
+operacją jest logarytm sumy wykładników, obliczany w~postaci stabilnej numerycznie:
 \begin{equation}
   \logsumexp(a_1, \dots, a_S) = \log \sum_{s=1}^{S} e^{a_s}
   = a^{*} + \log \sum_{s=1}^{S} e^{a_s - a^{*}}, \qquad a^{*} = \max_s a_s .
 \end{equation}
 Odjęcie maksimum gwarantuje, że największy wykładnik wynosi zero, co eliminuje przepełnienie. Za pomocą tej
-operacji logarytm średniej z $S$ prawdopodobieństw softmax można obliczyć bez wychodzenia z dziedziny
+operacji logarytm średniej z~$S$ prawdopodobieństw softmax można obliczyć bez wychodzenia z~dziedziny
 logarytmów:
 \begin{equation}
   \log \frac{1}{S} \sum_{s=1}^{S} \softmax(\bm{u}_s)_k
@@ -417,24 +423,24 @@ logarytmów:
   \label{eq:log-mean-softmax}
 \end{equation}
 gdzie $\log\softmax(\bm{u})_k = u_k - \logsumexp_j(u_j)$. Wzór~\eqref{eq:log-mean-softmax} jest
-stosowany w implementacji funkcji straty HET (rozdział~\ref{ch:implementacja}).
+stosowany w~implementacji funkcji straty HET (rozdział~\ref{ch:implementacja}).
 
 \subsection{Ocena wskazywania błędnych etykiet}
 
-Wskazywanie przykładów z błędną etykietą jest zadaniem klasyfikacji binarnej: każdemu przykładowi
-uczącemu przypisuje się wynik (np.\ ujemny logarytm prawdopodobieństwa jego etykiety według modelu), a im
+Wskazywanie przykładów z~błędną etykietą jest zadaniem klasyfikacji binarnej: każdemu przykładowi
+uczącemu przypisuje się wynik (np.\ ujemny logarytm prawdopodobieństwa jego etykiety według modelu), a~im
 wyższy wynik, tym bardziej podejrzana etykieta. Jakość takiego rankingu, niezależnie od wyboru progu,
 mierzy pole pod krzywą ROC (ang.\ \emph{receiver operating characteristic}), oznaczane AUROC (ang.\ \emph{area under the ROC curve}).
-Ma ono prostą interpretację: jest to prawdopodobieństwo, że losowo wybrany przykład z błędną etykietą
-otrzyma wyższy wynik niż losowo wybrany przykład z etykietą poprawną. Wartość 0,5 odpowiada rankingowi
-losowemu, a 1 rankingowi idealnemu.
+Ma ono prostą interpretację: jest to prawdopodobieństwo, że losowo wybrany przykład z~błędną etykietą
+otrzyma wyższy wynik niż losowo wybrany przykład z~etykietą poprawną. Wartość 0,5 odpowiada rankingowi
+losowemu, a~1 rankingowi idealnemu.
 
 % =====================================================================================================
 \section{Podsumowanie}
 \label{sec:podstawy-podsumowanie}
 
 Standardowa sieć uczona entropią krzyżową zakłada, że szum zaburzający oceny klas jest jednakowy dla
-wszystkich obrazów i niezależny między klasami. Rzeczywiste błędy etykiet mają inny charakter: zależą od
-obrazu i skupiają się w grupach podobnych klas. Ponieważ przy dostatecznie długim uczeniu sieć zapamiętuje
-takie błędy, a jej dokładność na czystych danych spada, potrzebne są metody, które uwzględniają obecność
-błędnych etykiet w procesie uczenia. Ich przegląd przedstawiono w rozdziale~\ref{ch:metody}.
+wszystkich obrazów i~niezależny między klasami. Rzeczywiste błędy etykiet mają inny charakter: zależą od
+obrazu i~skupiają się w~grupach podobnych klas. Ponieważ przy dostatecznie długim uczeniu sieć zapamiętuje
+takie błędy, a~jej dokładność na czystych danych spada, potrzebne są metody, które uwzględniają obecność
+błędnych etykiet w~procesie uczenia. Ich przegląd przedstawiono w~rozdziale~\ref{ch:metody}.

@@ -17,7 +17,9 @@
   author       = {Collier, Mark and Mustafa, Basil and Kokiopoulou, Efi and Jenatton, Rodolphe and Berent, Jesse},
   title        = {A Simple Probabilistic Method for Deep Classification under Input-Dependent Label Noise},
   year         = {2020},
-  howpublished = {preprint arXiv:2003.06778}
+  eprinttype   = {arxiv},
+  eprint       = {2003.06778},
+  note         = {preprint}
 }
 
 @inproceedings{kendall2017,
@@ -30,7 +32,7 @@
 
 @article{song2023,
   author  = {Song, Hwanjun and Kim, Minseok and Park, Dongmin and Shin, Yooju and Lee, Jae-Gil},
-  title   = {Learning From Noisy Labels With Deep Neural Networks: A Survey},
+  title   = {Learning from Noisy Labels with Deep Neural Networks: A Survey},
   journal = {IEEE Transactions on Neural Networks and Learning Systems},
   volume  = {34},
   number  = {11},
@@ -56,13 +58,14 @@
   year    = {2014}
 }
 
-% [DO SPRAWDZENIA] strony SELFIE w PMLR t. 97
+% strony SELFIE sprawdzone w PMLR (2026-12-19)
 @inproceedings{song2019selfie,
   author    = {Song, Hwanjun and Kim, Minseok and Lee, Jae-Gil},
   title     = {{SELFIE}: Refurbishing Unclean Samples for Robust Deep Learning},
   booktitle = {Proceedings of the 36th International Conference on Machine Learning (ICML)},
   series    = {PMLR},
   volume    = {97},
+  pages     = {5907--5915},
   year      = {2019}
 }
 
@@ -82,6 +85,7 @@
   booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
   series    = {PMLR},
   volume    = {70},
+  pages     = {1321--1330},
   year      = {2017}
 }
 
@@ -126,6 +130,7 @@
   booktitle = {Proceedings of the 32nd International Conference on Machine Learning (ICML)},
   series    = {PMLR},
   volume    = {37},
+  pages     = {448--456},
   year      = {2015}
 }
 
@@ -184,6 +189,7 @@
   booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
   series    = {PMLR},
   volume    = {70},
+  pages     = {233--242},
   year      = {2017}
 }
 
@@ -218,7 +224,7 @@
 }
 
 @article{srivastava2014,
-  author  = {Srivastava, Nitish and Hinton, Geoffrey and Krizhevsky, Alex and Sutskever, Ilya and Salakhutdinov, Ruslan},
+  author  = {Srivastava, Nitish and Hinton, Geoffrey E. and Krizhevsky, Alex and Sutskever, Ilya and Salakhutdinov, Ruslan},
   title   = {Dropout: A Simple Way to Prevent Neural Networks from Overfitting},
   journal = {Journal of Machine Learning Research},
   volume  = {15},
@@ -304,7 +310,7 @@
 
 @inproceedings{li2020dividemix,
   author    = {Li, Junnan and Socher, Richard and Hoi, Steven C. H.},
-  title     = {{DivideMix}: Learning with Noisy Labels as Semi-supervised Learning},
+  title     = {{DivideMix}: Learning with Noisy Labels as Semi-Supervised Learning},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2020}
 }
@@ -331,9 +337,23 @@
   year    = {2024}
 }
 
+% twórca, data i DOI sprawdzone na stronie rekordu Zenodo (2026-12-19); S. Bury i B. Zając są tam wymienieni jako zbierający dane
 @misc{ujcampus,
-  title        = {Multispecies Campus {UJ}: zbiór zdjęć z fotopułapek},
-  howpublished = {Zenodo, rekord 20425725, licencja CC BY 4.0},
-  note         = {[DO SPRAWDZENIA] autorzy i rok publikacji},
+  author       = {Kleszcz-Rusek, Agnieszka},
+  title        = {Multispecies Campus {UJ}},
+  howpublished = {Zenodo},
+  version      = {1.0},
+  note         = {Licencja CC BY 4.0},
+  doi          = {10.5281/zenodo.20425725},
   year         = {2026}
+}
+
+% dane sprawdzone na stronie arXiv (2026-12-19); tab. IV: CE z VGG-19 na ANIMAL-10N 79,4%
+@misc{chen2022,
+  author       = {Chen, Yingyi and Hu, Shell Xu and Shen, Xi and Ai, Chunrong and Suykens, Johan A. K.},
+  title        = {Compressing Features for Learning with Noisy Labels},
+  eprinttype   = {arxiv},
+  eprint       = {2206.13140},
+  note         = {preprint; przyjęty do druku w~IEEE Transactions on Neural Networks and Learning Systems},
+  year         = {2022}
 }

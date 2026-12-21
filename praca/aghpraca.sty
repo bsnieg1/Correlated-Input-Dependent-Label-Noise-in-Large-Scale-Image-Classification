@@ -31,20 +31,34 @@
 
 % ---------------------------------------------------------------- headings
 \RequirePackage{titlesec}
-\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter.}{0.6em}{}
+% Numbers without a trailing dot, as in the table of contents and in cross-references
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter}{0.6em}{}
 \titlespacing*{\chapter}{0pt}{0pt}{1.2em}
-\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.6em}{}
-\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.6em}{}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.6em}{}
 
 % ---------------------------------------------------------------- math, figures, tables
 \RequirePackage{bm}
 \RequirePackage{graphicx}
 \graphicspath{{rysunki/}{../results/figures/}}  % experiment plots are taken directly from the repo
-\RequirePackage{booktabs, multirow, array}
+\RequirePackage{booktabs, array}
 \RequirePackage{adjustbox}            % wide tables: shrink to text width
 \setlength{\emergencystretch}{2em}    % fewer overfull lines in justified text
+\clubpenalty=10000                    % no single first line of a paragraph at the bottom of a page
+\widowpenalty=10000                   % no single last line of a paragraph at the top of a page
+\setlength{\@fptop}{0pt}              % float-only pages: objects start at the top of the page
+\renewcommand{\topfraction}{0.85}     % allow tall figures at the top of a text page
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+% \FloatBarrier as in the placeins package (not installed locally): output all pending floats here
+\providecommand\FloatBarrier{\par\begingroup\let\@elt\relax
+  \edef\@tempa{\@botlist\@deferlist\@dbldeferlist}%
+  \ifx\@tempa\@empty\else
+    \ifx\@fltovf\relax \clearpage
+    \else \newpage\let\@fltovf\relax\FloatBarrier\fi
+  \fi\endgroup}
 \RequirePackage[font=small, labelfont=bf, labelsep=period]{caption}
-\RequirePackage[output-decimal-marker={,}, group-separator={\,}]{siunitx}
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
 \setlist{itemsep=0.2em, topsep=0.4em}
@@ -54,9 +68,6 @@
   frame=lines, captionpos=b, numbers=none, showstringspaces=false, upquote=true,
   commentstyle=\color{black!60}\itshape, keywordstyle=\bfseries}
 \renewcommand{\lstlistingname}{Listing}
-
-\newtheorem{definicja}{Definicja}[chapter]
-\newtheorem{przyklad}{Przykład}[chapter]
 
 % Notation used throughout the thesis
 \newcommand{\R}{\mathbb{R}}
@@ -74,6 +85,7 @@
 
 % ---------------------------------------------------------------- bibliography
 \RequirePackage[backend=biber, style=numeric-comp, sorting=none, maxbibnames=6, giveninits=true]{biblatex}
+\DeclareFieldFormat[misc]{title}{\mkbibquote{#1\isdot}}  % preprints and datasets: quoted like articles
 
 % ---------------------------------------------------------------- links (load last)
 \RequirePackage[hidelinks, pdfusetitle]{hyperref}

@@ -1,80 +1,159 @@
 \chapter{Dyskusja wyników}
 \label{ch:dyskusja}
 
-Rozdział~\ref{ch:eksperymenty} przedstawił wyniki uzyskane w trzech eksperymentach. Niniejszy rozdział
-zestawia je z wynikami oryginalnego artykułu, wyjaśnia możliwe przyczyny różnic i omawia ograniczenia
+Rozdział~\ref{ch:eksperymenty} przedstawił wyniki uzyskane w~trzech eksperymentach. Niniejszy rozdział
+zestawia je z~wynikami oryginalnego artykułu, wyjaśnia możliwe przyczyny różnic i~omawia ograniczenia
 przeprowadzonych badań, które należy uwzględnić przy interpretacji wniosków.
 
 % =====================================================================================================
-\section{Porównanie z oryginalnym artykułem}
+\section{Porównanie z~oryginalnym artykułem}
 \label{sec:porownanie}
 
+Wyniki uzyskane w~małej skali zestawiono z~wynikami oryginalnego artykułu, uwzględniając różnice
+w~zbiorach danych, liczbie powtórzeń i~sposobie wyboru ocenianego modelu. W~podrozdziale omówiono kolejno wkład korelacji w~dokładność, związek przewagi
+metod heteroskedastycznych z~zapamiętywaniem szumu oraz wpływ liczby klas i~interpretację nauczonych
+korelacji.
+
+\subsection{Wkład korelacji}
+
 Collier i~in.~\cite{collier2021} oceniali metodę na zbiorach liczących od miliona do setek milionów obrazów,
-z liczbą klas sięgającą około 21 tysięcy. Na zbiorze ImageNet, przy sieci ResNet-152 uczonej przez 270 epok,
-metoda HET osiągnęła dokładność 79,3\% wobec 76,7\% dla sieci standardowej, a więc o 2,6~p.p.\ więcej.
-Wariant z diagonalną macierzą kowariancji osiągnął jednak 78,7\%, czyli przewaga wynikająca z samego
-modelowania korelacji wyniosła tylko 0,6~p.p. Większość zysku pochodziła zatem z zależności wariancji od
-obrazu, a nie z korelacji między klasami.
+z~liczbą klas sięgającą około 21 tysięcy. Na zbiorze ImageNet, przy sieci ResNet"=152 uczonej przez 270 epok,
+metoda HET osiągnęła dokładność 79,3\% wobec 76,7\% dla sieci standardowej, a~więc o~2,6~p.p.\ więcej.
+Wariant z~diagonalną macierzą kowariancji osiągnął jednak 78,7\%, czyli przewaga wynikająca z~samego
+modelowania korelacji wyniosła tylko 0,6~p.p. Większość zysku pochodziła zatem z~zależności wariancji od
+obrazu, choć korelacje dawały dodatkową, niewielką, ale istotną statystycznie poprawę.
 
-Wyniki niniejszej pracy są z tym obrazem zgodne, mimo skali mniejszej o kilka rzędów wielkości. Na zbiorze
-ANIMAL-10N przewaga nad siecią standardową pojawiła się dopiero przy dodatkowym szumie (scenariusz A2)
-i dotyczyła wariantu HET-diag (2,65~p.p.), a pełna metoda HET nie była od niego lepsza. Na zbiorze MNIST
-przewaga HET nad HET-diag była istotna tylko w ostatniej epoce, przy wysokim poziomie szumu w parach lub przy
-szumie zależnym od obrazu. Wkład korelacji w dokładność okazał się więc w małej skali równie niewielki jak
-w dużej, a w części scenariuszy niewykrywalny przy trzech powtórzeniach.
+Z~opisu w~artykule wynika, że raportowany jest model po ustalonej liczbie epok (90 lub 270); wyboru epoki
+na podstawie walidacji nie opisano. Wyniki uśredniono z~pięciu powtórzeń przy odchyleniu standardowym około
+0,1~p.p., a~istotność potwierdzono testem t~\cite{collier2021}. W~niniejszej pracy takiemu ujęciu odpowiada
+najprawdopodobniej dokładność w~ostatniej epoce, a~nie w~stanie najlepszym według walidacji. Co ważne,
+przewaga korelacji rosła w~artykule z~długością uczenia: z~0,2~p.p.\ po 90 epokach (78,5\% wobec 78,3\%)
+do 0,6~p.p.\ po 270 epokach. Zysk z~dłuższego uczenia wyniósł 0,2~p.p.\ dla sieci standardowej, 0,4~p.p.\
+dla wariantu diagonalnego i~0,8~p.p.\ dla pełnej metody, co autorzy wiążą ze słabszym dopasowaniem modeli
+heteroskedastycznych do błędnych etykiet~\cite{collier2021}. Jest to zgodne z~obserwacją niniejszej pracy,
+że wkład korelacji ujawnia się w~ostatniej epoce.
 
-Jedną z przyczyn może być mała liczba klas. Przy dziesięciu klasach rozdzielonych na kilka par błędna
-etykieta prawie zawsze należy do partnerskiej klasy, a sama wariancja oceny obu klas w parze wystarcza, by
-przypisać jej rozsądne prawdopodobieństwo. Korelacje stają się niezbędne dopiero wtedy, gdy dla danego obrazu
-istnieje wiele możliwych pomyłek o różnym prawdopodobieństwie, co jest typowe dla zbiorów z tysiącami klas.
-Wynik eksperymentu z $R = 1$ na zbiorze MNIST, gdzie jeden czynnik wystarczył do odnalezienia wszystkich par,
-wskazuje w tym samym kierunku: przy prostej strukturze szumu model niskiego rzędu jest w pełni wystarczający.
+Wyniki niniejszej pracy są zgodne z~artykułem co do niewielkiej skali wkładu korelacji, ale ich obraz
+zależy od momentu oceny modelu. W~stanie najlepszym według walidacji przewaga HET nad HET"=diag nie
+przekroczyła progu w~żadnym scenariuszu z~wyjątkiem S1 z~10\% szumu, w~którym wyniosła 0,05~p.p., co
+bezwzględnie jest znikome (5 z~10\,000 obrazów testowych). Na zbiorze ANIMAL"=10N istotna przewaga metod
+heteroskedastycznych nad siecią standardową pojawiła się dopiero przy dodatkowym szumie (scenariusz A2),
+w~stanie najlepszym, i~dotyczyła wariantu HET"=diag (2,65~p.p.), a~pełna metoda HET nie była od niego lepsza
+ani w~tym stanie, ani w~ostatniej epoce.
 
-Tam, gdzie korelacje nie poprawiają dokładności, pozostają wartościowe z innego powodu: pozwalają odczytać
-z modelu strukturę pomyłek w danych. Tę możliwość oryginalny artykuł prezentuje na przykładach, natomiast
-w niniejszej pracy sprawdzono ją ilościowo w warunkach, w których prawidłowa odpowiedź jest znana. Model
-odnalazł wszystkie pary w zbiorze MNIST, nie wskazał żadnych par przy szumie symetrycznym, a na zbiorze
-ANIMAL-10N najsilniej powiązał parę wilk--kojot, najczęściej myloną przez sieć standardową. Dodatkową obserwacją, której
-oryginalny artykuł nie omawia, jest bardzo dobra kalibracja predykcji $\softmax(\bm{\mu})$ na czystych danych
-testowych, gdy szum ma wyraźną strukturę.
+W~ostatniej epoce na zbiorze MNIST, czyli w~ujęciu najbliższym artykułowi, przewaga HET nad HET"=diag była istotna w~trzech scenariuszach: S1 z~30\% szumu
+(0,50~p.p.), S2 (0,98~p.p.) i~S1 z~45\% szumu (3,17~p.p.). W~ostatnim z~nich wkład korelacji był
+kilkakrotnie większy niż w~artykule. Szum zależny od obrazu (S2) zwiększył wkład korelacji w~ostatniej
+epoce względem scenariusza S1 z~30\% szumu, który ma te same pary i~prawie taki sam udział błędnych etykiet,
+co jest zgodne z~założeniem, że korelacje zależne od obrazu są szczególnie przydatne przy takim szumie.
+Wniosek ten opiera się jednak na porównaniu dwóch scenariuszy przy trzech ziarnach.
+
+Porównując wielkość wkładu korelacji z~artykułem, należy uwzględnić poziom dokładności. W~stanie
+najlepszym próg istotności (dwa odchylenia standardowe) wynosił od 0,02 do 0,3~p.p.\ w~scenariuszach
+z~dokładnością bliską 99\% i~od 0,7 do 4~p.p.\ w~scenariuszach trudniejszych (S1 z~45\% szumu, S2, A1,
+A2). Przy dokładności bliskiej 99\% różnica 0,6~p.p.\ oznaczałaby jednak zmniejszenie błędu o~ponad
+połowę (w~scenariuszu S1 z~30\% szumu z~1,14\% do 0,54\%), a~w~artykule przewaga korelacji zmniejszyła
+błąd o~około 3\% względnie (z~21,3\% do 20,7\%). Efektu o~podobnej względnej wielkości nie da się przy
+trzech powtórzeniach wykryć w~żadnym scenariuszu; najbliżej progu jest scenariusz S1 z~10\% szumu (0,022
+wobec 0,023~p.p.). Zmierzona tam przewaga HET nad HET"=diag (0,05~p.p.) odpowiada zmniejszeniu błędu
+o~6,5\%, a~więc względnie większemu niż w~artykule, ale opiera się na odchyleniach rzędu 0,01~p.p.\
+z~trzech ziaren, dlatego nie traktuje się jej jako potwierdzenia wkładu korelacji. Wkładu porównywalnego
+z~artykułem nie można zatem w~stanie najlepszym według walidacji ani potwierdzić, ani wykluczyć.
+
+\subsection{Zapamiętywanie szumu i~regularyzacja}
+
+W~stanie najlepszym według walidacji przewaga metod heteroskedastycznych nad wygładzaniem etykiet
+nie jest istotna (tabele~\ref{tab:mnist-top1} i~\ref{tab:animal-main}). Duża część
+zysku względem CE w~tym stanie wynika zatem ze słabego wyniku sieci CE, a~nie ze szczególnych własności
+modelu szumu. Przewaga nad samą regularyzacją ujawnia się dopiero w~ostatniej epoce na zbiorze MNIST,
+w~której modele HET słabiej zapamiętują szum, oraz we wskazywaniu błędnych etykiet
+(podrozdział~\ref{sec:wykrywanie}). W~ostatniej epoce dotyczy ona jednak głównie pełnej metody HET:
+w~scenariuszach S1 z~30\% szumu i~S2 tylko ona istotnie przewyższa LS, a~HET"=diag osiąga wynik na poziomie
+LS. Odpowiada temu odsetek zapamiętanych błędnych etykiet na końcu uczenia (podrozdział~\ref{sec:mnist}).
+Jest to dodatkowy argument za tym, że korelacje mają w~małej skali wpływ przede wszystkim na zapamiętywanie
+szumu, choć oparty na trzech scenariuszach jednego zbioru. Przy szumie symetrycznym (S3) przewagi nad LS
+nie ma: HET nie różni się od niego istotnie, a~HET"=diag jest istotnie gorszy (97,82\% wobec 98,23\%). Na zbiorze ANIMAL"=10N w~ostatniej epoce
+scenariusza A2 przewagę ma natomiast wygładzanie etykiet, istotnie lepsze od obu wariantów HET.
+
+\subsection{Liczba klas i~interpretacja korelacji}
+
+Jedną z~możliwych przyczyn niewielkiego wkładu korelacji jest mała liczba klas. Przy dziesięciu klasach
+rozdzielonych na kilka par błędna etykieta prawie zawsze należy do partnerskiej klasy, a~sama wariancja
+oceny obu klas w~parze wystarcza, by przypisać błędnej etykiecie rozsądne prawdopodobieństwo. Korelacje
+mogą stać się niezbędne dopiero wtedy, gdy dla danego obrazu istnieje wiele możliwych pomyłek o~różnym
+prawdopodobieństwie, co jest typowe dla zbiorów z~tysiącami klas. Wynik eksperymentu z~$R = 1$ na zbiorze
+MNIST, w~którym jeden czynnik wystarczył do odnalezienia wszystkich par, wskazuje w~tym samym kierunku. Nie
+jest to jednak reguła ogólna: na zbiorze ANIMAL"=10N jeden czynnik pozwolił odnaleźć tylko trzy z~pięciu
+par, choć dokładność nie zależała od $R$.
+
+Tam, gdzie korelacje nie poprawiają dokładności, pozostają wartościowe z~innego powodu: pozwalają odczytać
+z~modelu strukturę pomyłek w~danych. Tę możliwość oryginalny artykuł pokazuje na przykładach i~w~analizie
+rang kowariancji, ale bez znanej struktury szumu; w~niniejszej pracy sprawdzono ją w~warunkach, w~których
+prawidłowa odpowiedź jest znana. Model odnalazł wszystkie pary w~zbiorze MNIST przy szumie 30\% i~wyższym,
+nie wskazał żadnych par przy szumie symetrycznym, a~na zbiorze ANIMAL"=10N najsilniej powiązał parę
+wilk--kojot, najczęściej myloną przez sieć standardową na zbiorze testowym; kolejności pozostałych par nie
+interpretowano (podrozdziały~\ref{sec:animal} i~\ref{sec:het-interpretacja}). Dodatkową obserwacją jest
+dobra kalibracja przewidywania $\softmax(\bm{\mu})$ na czystych danych testowych, gdy szum ma wyraźną
+strukturę par (scenariusze S1 i~S2 na zbiorze MNIST oraz A2 na zbiorze ANIMAL"=10N). W~oryginalnym artykule
+nie znaleziono porównania kalibracji tego trybu przewidywania z~kalibracją średniej z~losowań.
 
 % =====================================================================================================
 \section{Ograniczenia}
 \label{sec:ograniczenia}
 
-Wnioski z pracy należy interpretować z uwzględnieniem kilku ograniczeń.
+Wnioski z~pracy należy interpretować z~uwzględnieniem kilku ograniczeń. Dotyczą one zarówno metodyki
+porównań, jak i~zakresu badanych danych oraz sposobu weryfikacji implementacji.
 \begin{itemize}
-  \item \textbf{Liczba powtórzeń.} Każdą konfigurację uruchomiono trzykrotnie. Odchylenie standardowe
-        z trzech wartości jest oszacowane mało dokładnie, a przyjęta reguła dwóch odchyleń standardowych jest
-        jedynie przybliżonym kryterium, a nie formalnym testem statystycznym. Różnice rzędu dziesiątych
-        części punktu procentowego, takie jak oczekiwana przewaga korelacji, mogą być niewykrywalne przy tej
-        liczbie powtórzeń.
-  \item \textbf{Hiperparametry.} Wszystkie metody uczono z tymi samymi ustawieniami, dobranymi dla sieci
-        standardowej, a temperaturę metody HET ustalono na $\tau = 1$. Eksperyment z temperaturą pokazał, że
-        wyższa wartość ogranicza zapamiętywanie szumu, więc wyniki HET w ostatniej epoce mogłyby być lepsze
-        przy temperaturze dobranej na zbiorze walidacyjnym.
+  \item \textbf{Liczba powtórzeń.} Każdą konfigurację uruchomiono trzykrotnie, podczas gdy Collier
+        i~in.~\cite{collier2021} stosowali pięć powtórzeń. Odchylenie standardowe z~trzech wartości jest
+        oszacowane mało dokładnie. Przyjęta reguła dwóch odchyleń standardowych jest jedynie przybliżonym
+        kryterium (przy równych odchyleniach odpowiada testowi t Studenta na poziomie istotności około
+        0,07), a~nie formalnym testem statystycznym, a~przy wielu porównaniach pojedyncze różnice uznane za
+        istotne mogą być przypadkowe. Efekt o~takiej względnej wielkości jak w~artykule (zmniejszenie błędu
+        o~około 3\%) jest przy tej liczbie powtórzeń praktycznie niewykrywalny. Ponadto ziarna nie zmieniały szumu ani
+        podziału danych, zatem podane odchylenia nie obejmują zmienności wynikającej z~losowania błędnych
+        etykiet i~zaniżają rzeczywistą niepewność wyników.
+  \item \textbf{Hiperparametry.} Wszystkie metody uczono z~tymi samymi ustawieniami, bez osobnego strojenia
+        dla metody HET, a~temperaturę metody HET ustalono na $\tau = 1$. W~oryginalnym artykule temperaturę
+        dobierano na zbiorze walidacyjnym i~dla zbioru ImageNet wybrano $\tau = 0{,}9$ oraz $R = 15$ przy
+        1000 klas, a~dla zbiorów ImageNet"=21k i~JFT"=300M (wewnętrzny zbiór firmy Google liczący ponad 300~mln obrazów i~ponad 17~tys. klas) -- $R = 50$~\cite{collier2021}. W~artykule $R$ było zatem
+        wielokrotnie mniejsze od liczby klas, podczas gdy w~pracy przyjęto $R = 3$ lub $R = 5$ przy dziesięciu klasach
+        i~$R = 5$ przy 17 klasach.
+        Eksperyment z~temperaturą pokazał, że wyższa wartość ogranicza zapamiętywanie szumu, a~w~małej
+        skali Collier i~in.~\cite{collier2020} uzyskali najlepsze wyniki przy $\tau > 1$, dlatego wyniki
+        HET w~ostatniej epoce mogłyby być lepsze przy temperaturze dobranej na zbiorze walidacyjnym.
   \item \textbf{Struktura szumu.} Sztuczny szum dotyczył wyłącznie rozłącznych par klas. Rzeczywiste błędy
-        etykiet mogą obejmować większe grupy klas, w których przewaga korelacji byłaby prawdopodobnie
-        większa.
-  \item \textbf{Skala i architektura.} Badano zbiory z dziesięcioma i siedemnastoma klasami oraz dwie
-        architektury sieci. Wyniki nie muszą przenosić się na zbiory z setkami klas ani na inne
+        etykiet mogą obejmować większe grupy klas, w~których przewaga korelacji byłaby prawdopodobnie
+        większa. Korelacje nie są przy tym jednoznacznie wyznaczone przez model
+        (podrozdział~\ref{sec:het-interpretacja}), dlatego interpretowano tylko to, które pary są
+        wyróżnione, a~nie ich kolejność.
+  \item \textbf{Wyjaśnienia wyników.} Interpretacje podane w~podrozdziałach~\ref{sec:mnist} (kalibracja przy
+        szumie symetrycznym), \ref{sec:animal} (słabsze korelacje na zbiorze ANIMAL"=10N)
+        i~\ref{sec:wykrywanie} (przewaga we wskazywaniu błędnych etykiet) są hipotezami, których nie
+        sprawdzono osobnymi eksperymentami.
+  \item \textbf{Skala i~architektura.} Badano zbiory z~dziesięcioma i~siedemnastoma klasami oraz trzy
+        ekstraktory cech należące do dwóch rodzin architektur (małą sieć splotową i~dwa warianty sieci
+        ResNet"=18). Wyniki nie muszą przenosić się na zbiory z~setkami klas ani na inne
         architektury.
-  \item \textbf{Czystość zbiorów testowych.} Zbiór testowy ANIMAL-10N uznaje się za czysty, ale może
-        zawierać pojedyncze błędy. Etykiety eksperta w zbiorze zdjęć z fotopułapek również mogą zawierać
+  \item \textbf{Czystość zbiorów testowych.} Zbiór testowy ANIMAL"=10N uznaje się za czysty, ale może
+        zawierać pojedyncze błędy. Etykiety ekspertów w~zbiorze zdjęć z~fotopułapek również mogą zawierać
         pomyłki, zwłaszcza na trudnych kadrach.
-  \item \textbf{Zbiór zdjęć z fotopułapek.} Zbiór jest mały, ma silnie nierówną liczność klas i nie zawiera
-        pustych kadrów ani zdjęć z jednego z okresów rejestracji, które nie zostały opublikowane. Odstępstwem
-        od założeń pracy jest także zastosowanie sieci wstępnie wytrenowanej.
-  \item \textbf{Brak porównania z najnowszymi metodami.} Metodę HET porównano z metodami bazowymi, a nie
-        z metodami selekcji próbek, takimi jak Co-teaching czy DivideMix. Praca miała na celu weryfikację
-        samej metody, a nie wskazanie najlepszego podejścia do uczenia z błędnymi etykietami.
-  \item \textbf{Weryfikacja implementacji.} Nie przeprowadzono planowanego porównania z implementacją
-        referencyjną edward2. Poprawność potwierdzają testy jednostkowe i wyniki zgodne z oczekiwaniami,
-        w tym wynik kontroli negatywnej.
+  \item \textbf{Zbiór zdjęć z~fotopułapek.} Zbiór jest mały, ma silnie nierówną liczność klas i~nie zawiera
+        pustych kadrów ani zdjęć z~jednego okresu rejestracji, ponieważ nie zostały one opublikowane.
+        Etykiety w~kroku~1 nadał deterministyczny model, dlatego ich błędy są w~przybliżeniu funkcją obrazu,
+        a~nie zdarzeniem losowym, jak zakłada model HET; na zbiorze testowym 95\% z~nich to przypisanie jednej z~trzech klas
+        zbiorczych. Odstępstwem
+        od założeń pracy jest także zastosowanie sieci wstępnie uczonej.
+  \item \textbf{Brak porównania z~metodami selekcji próbek.} Metodę HET porównano z~metodami odniesienia, a~nie
+        z~metodami selekcji próbek, takimi jak Co-teaching czy DivideMix. Praca miała na celu weryfikację
+        samej metody, a~nie wskazanie najlepszego podejścia do uczenia z~błędnymi etykietami.
+  \item \textbf{Weryfikacja implementacji.} Nie przeprowadzono planowanego porównania z~implementacją
+        referencyjną edward2. Poprawność potwierdzają testy jednostkowe i~wyniki zgodne z~oczekiwaniami,
+        w~tym wynik kontroli negatywnej.
 \end{itemize}
 
-Ograniczenia te nie podważają głównych wniosków, ale wskazują, które z nich są pewne, a które wymagają
-dalszych badań. Pewne jest, że metoda poprawnie odtwarza strukturę szumu i nie pogarsza wyników przy
-czystych danych. Mniej pewna jest wielkość przewagi korelacji w dokładności, której precyzyjne oszacowanie
-wymagałoby większej liczby powtórzeń. Wnioski z całej pracy oraz kierunki dalszych badań zebrano
-w rozdziale~\ref{ch:podsumowanie}.
+Ograniczenia te nie podważają głównych wniosków, ale wskazują, które z~nich są pewne, a~które wymagają
+dalszych badań. Pewne jest, że metoda poprawnie odtwarza strukturę szumu i~nie pogarsza wyników przy
+czystych danych. Mniej pewna jest wielkość przewagi korelacji w~dokładności, której precyzyjne oszacowanie
+wymagałoby większej liczby powtórzeń. Wnioski z~całej pracy oraz kierunki dalszych badań zebrano
+w~rozdziale~\ref{ch:podsumowanie}.
