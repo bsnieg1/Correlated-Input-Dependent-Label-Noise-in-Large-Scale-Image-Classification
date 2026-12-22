@@ -10,16 +10,18 @@ sztucznym szumem o~znanej strukturze, na zbiorze ANIMAL"=10N z~rzeczywistym szum
 zdjęciach z~fotopułapek opisanych przez model automatyczny i~poprawionych przez ekspertów.
 
 Metoda HET samodzielnie odnajduje pary mylonych klas i~nie wskazuje ich przy szumie symetrycznym. Przy
-wysokim poziomie szumu poprawia dokładność na zbiorze MNIST (z~45\% zamian w~parach klas o~10,5 punktu
-procentowego), ale w~stanie najlepszym według walidacji nie przewyższa istotnie wygładzania etykiet,
-a~na zbiorze ANIMAL"=10N z~dodatkowym szumem istotnie lepszy od entropii krzyżowej był tylko wariant HET
-bez korelacji. Przewaga nad samą regularyzacją ujawnia się na zbiorze MNIST z~szumem w~parach w~ostatniej epoce uczenia,
-w~której modele HET słabiej zapamiętują błędne etykiety, oraz przy wskazywaniu błędnych etykiet. Wkład
-samych korelacji jest niewielki: praktycznie istotny tylko w~ostatniej epoce na zbiorze MNIST (0,5--3,2
-punktu procentowego). W~oryginalnym artykule wyniósł 0,6 punktu procentowego (zmniejszenie błędu o~około
-3\%) i~był istotny statystycznie; efektu o~podobnej względnej wielkości nie da się wykryć przy trzech
-powtórzeniach. Na zdjęciach z~fotopułapek różnice między metodami były niewielkie. Przewidywanie oparte
-wyłącznie na średnich ocenach klas, bez losowania szumu, jest dobrze skalibrowane, gdy szum ma wyraźną
+wysokim poziomie szumu poprawia dokładność względem entropii krzyżowej na zbiorze MNIST (z~45\% zamian
+w~parach klas o~10,5 punktu procentowego), ale w~stanie najlepszym według walidacji nie przewyższa istotnie
+wygładzania etykiet, a~na zbiorze ANIMAL"=10N z~dodatkowym szumem istotnie lepszy od entropii krzyżowej był
+tylko wariant HET bez korelacji. Przewaga nad samą regularyzacją ujawnia się na zbiorze MNIST z~szumem
+w~parach w~ostatniej epoce uczenia, głównie dla pełnej metody HET, która najsłabiej zapamiętuje błędne
+etykiety, oraz przy wskazywaniu błędnych etykiet. Wkład samych korelacji w~dokładność jest praktycznie istotny tylko
+w~ostatniej epoce na zbiorze MNIST (0,5--3,2 punktu procentowego); w~stanie najlepszym według walidacji
+i~na zbiorze ANIMAL"=10N korelacje praktycznie nie poprawiły dokładności. W~oryginalnym artykule ich wkład
+wyniósł 0,6 punktu procentowego (zmniejszenie błędu o~około 3\%) i~był istotny statystycznie; efektu
+o~podobnej względnej wielkości nie da się wiarygodnie wykryć przy trzech powtórzeniach. Na zdjęciach
+z~fotopułapek różnice między metodami były niewielkie. Przewidywanie oparte wyłącznie na średnich ocenach
+klas, bez losowania szumu, jest znacznie lepiej skalibrowane niż średnia z~losowań, gdy szum ma wyraźną
 strukturę par klas.
 
 \medskip\noindent
@@ -38,17 +40,18 @@ structure, on ANIMAL-10N with real human label noise, and on camera-trap images 
 model and corrected by experts.
 
 HET discovers the pairs of confused classes on its own and finds no pairs under symmetric noise. At high
-noise levels it improves accuracy on MNIST (by 10.5 percentage points with a 45\% flip rate within class
-pairs), but at the best-validation checkpoint it does not significantly outperform label smoothing, and on
-ANIMAL-10N with added noise only the HET variant without correlations was significantly better than
-cross-entropy. The advantage over plain regularisation is visible on MNIST with pairwise noise in the last training epoch, where
-HET models memorise fewer noisy labels, and in the detection of mislabelled examples. The contribution of
-the correlations themselves is small: practically significant only in the last epoch on MNIST (0.5--3.2
-percentage points). In the original paper it amounted to 0.6 percentage points (an error reduction of about
-3\%) and was statistically significant; a contribution of similar relative size cannot be detected with
-three runs. On the camera-trap images the differences between the methods were small. Predictions based on
-the mean class scores alone, without sampling the noise, are well calibrated when the noise has a clear
-pairwise structure.
+noise levels it improves accuracy over cross-entropy on MNIST (by 10.5 percentage points with a 45\% flip
+rate within class pairs), but at the best-validation checkpoint it does not significantly outperform label
+smoothing, and on ANIMAL-10N with added noise only the HET variant without correlations was significantly
+better than cross-entropy. The advantage over plain regularisation is visible on MNIST with pairwise noise in
+the last training epoch, mainly for the full HET model, which memorises the fewest noisy labels, and in the
+detection of mislabelled examples. The correlations themselves improve accuracy to a practically relevant degree only in the
+last epoch on MNIST (0.5--3.2 percentage points); at the best-validation checkpoint and on ANIMAL-10N they
+bring practically no improvement. In the original paper their contribution amounted to 0.6 percentage points
+(an error reduction of about 3\%) and was statistically significant; a contribution of similar relative size
+cannot be reliably detected with three runs. On the camera-trap images the differences between the methods
+were small. Predictions based on the mean class scores alone, without sampling the noise, are much better
+calibrated than the Monte Carlo mean when the noise has a clear pairwise structure.
 
 \medskip\noindent
 \textbf{Keywords:} label noise, image classification, heteroscedastic uncertainty, deep neural networks,

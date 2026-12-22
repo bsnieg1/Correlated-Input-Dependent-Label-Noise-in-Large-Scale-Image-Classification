@@ -27,21 +27,16 @@ warstwą wyjściową lub funkcją straty. Przebieg uruchamia się poleceniem
 \noindent Pełna konfiguracja, wyniki każdej epoki (w~formacie CSV, ang.\ \emph{comma-separated values})
 i~końcowe metryki (w~formacie JSON, ang.\ \emph{JavaScript Object Notation}) są zapisywane obok siebie,
 a~tabele i~wykresy przedstawione w~pracy powstają z~tych plików automatycznie. Testy jednostkowe uruchamia
-się biblioteką pytest.
-
-Eksperymenty na zbiorze MNIST i~na zdjęciach z~fotopułapek wykonano na komputerze z~kartą graficzną NVIDIA
-GeForce GTX~1060. Eksperymenty na zbiorze ANIMAL"=10N, wymagające około 58~minut na przebieg, wykonano
-w~chmurze Google Cloud na maszynie wirtualnej z~kartą NVIDIA L4. Na tej karcie zastosowano obliczenia
-w~obniżonej precyzji (format bfloat16) w~ekstraktorze cech, przy czym warstwa wyjściowa zawsze działa
-w~pełnej precyzji 32-bitowej. Na starszej karcie GTX~1060 obliczenia w~obniżonej precyzji okazały się
-kilkanaście razy wolniejsze, dlatego ich nie stosowano.
+się biblioteką pytest. Ekstraktor cech może działać w~obniżonej precyzji obliczeń, natomiast warstwa
+wyjściowa zawsze działa w~pełnej precyzji 32-bitowej, co zapewnia stabilność numeryczną losowań
+i~logarytmów prawdopodobieństw.
 
 % =====================================================================================================
 \section{Warstwa HET i~metody odniesienia}
 \label{sec:impl-warstwa}
 
 Model składa się z~ekstraktora cech i~wymiennej warstwy wyjściowej, zgodnie z~podziałem
-z~podrozdziału~\ref{sec:sieci}. Wszystkie warstwy wyjściowe zwracają logarytmy prawdopodobieństw
+opisanym w~rozdziale~\ref{ch:podstawy}. Wszystkie warstwy wyjściowe zwracają logarytmy prawdopodobieństw
 $\log p(y \mid \bm{x})$, a~nie logity, dzięki czemu funkcja straty jest wspólna dla wszystkich metod: jest nią
 ujemny logarytm prawdopodobieństwa etykiety (\texttt{F.nll\_loss}). Zaimplementowano trzy warstwy wyjściowe:
 \begin{itemize}
@@ -51,7 +46,7 @@ ujemny logarytm prawdopodobieństwa etykiety (\texttt{F.nll\_loss}). Zaimplement
 \end{itemize}
 Wygładzanie etykiet zrealizowano w~funkcji straty jako
 $(1-\alpha)\,\ell_{\mathrm{CE}} - \alpha \cdot \frac{1}{K}\sum_k \log p(k \mid \bm{x})$, co jest równoważne
-wzorowi z~podrozdziału~\ref{sec:softmax}; zgodność z~wbudowaną implementacją biblioteki PyTorch sprawdza
+wzorowi~\eqref{eq:ls}; zgodność z~wbudowaną implementacją biblioteki PyTorch sprawdza
 osobny test.
 
 Najważniejszy fragment warstwy HET przedstawiono na listingu~\ref{lst:het-forward}. Funkcja
@@ -100,19 +95,20 @@ potrzebną do analizy korelacji, oraz przewidywanie ,,czyste'' $\log\softmax(\bm
 Dla każdego zbioru danych zastosowano jeden ekstraktor cech, wspólny dla wszystkich porównywanych metod:
 \begin{itemize}
   \item MNIST -- niewielka sieć splotowa złożona z~dwóch warstw splotowych (32 i~64 filtry $3 \times 3$,
-        aktywacja ReLU, warstwa łączenia maksymalnego po każdym splocie) i~warstwy w~pełni połączonej
-        o~wymiarze $D = 128$;
-  \item ANIMAL"=10N -- sieć ResNet"=18 z~losową inicjalizacją wag (bez wstępnego uczenia), dostosowana do
+        warstwa łączenia maksymalnego po każdym splocie) z~funkcją aktywacji ReLU (ang.\ \emph{rectified linear
+        unit}) i~warstwy w~pełni połączonej o~wymiarze $D = 128$;
+  \item ANIMAL"=10N -- sieć ResNet"=18~\cite{he2016} z~losową inicjalizacją wag (bez wstępnego uczenia), dostosowana do
         obrazów $64 \times 64$ piksele: pierwszy
         splot ma filtr $3 \times 3$ z~krokiem 1, a~początkowa warstwa łączenia maksymalnego została usunięta
-        ($D = 512$);
+        (${D = 512}$);
   \item zdjęcia z~fotopułapek -- sieć ResNet"=18 z~wagami wstępnie uczonymi na zbiorze
-        ImageNet~\cite{deng2009}, douczana w~całości ($D = 512$).
+        ImageNet~\cite{deng2009}, douczana w~całości (${D = 512}$).
 \end{itemize}
 
-Ustawienia uczenia zestawiono w~tabeli~\ref{tab:hiperparametry}. We wszystkich przypadkach zastosowano
-stochastyczny spadek wzdłuż gradientu z~momentem $0{,}9$ i~kosinusowym harmonogramem kroku uczenia
-(podrozdział~\ref{sec:sieci}). Po każdej epoce model jest oceniany na zaszumionym zbiorze walidacyjnym,
+Sieć ResNet"=18 wybrano jako standardową architekturę o~umiarkowanej liczbie parametrów~\cite{he2016}, przy
+której warstwa HET stanowi niewielki dodatek (podrozdział~\ref{sec:het-koszt}). Ustawienia uczenia zestawiono w~tabeli~\ref{tab:hiperparametry}. We wszystkich przypadkach zastosowano
+stochastyczny spadek wzdłuż gradientu z~momentem $0{,}9$ i~kosinusowym harmonogramem kroku uczenia,
+w~którym krok maleje od wartości początkowej do zera po krzywej kosinusa~\cite{loshchilov2017}. Po każdej epoce model jest oceniany na zaszumionym zbiorze walidacyjnym,
 a~stan o~najwyższej dokładności walidacyjnej jest zapamiętywany. Po zakończeniu uczenia model ocenia się na czystym zbiorze
 testowym dwukrotnie: dla stanu najlepszego według walidacji i~dla stanu z~ostatniej epoki. Ustawienia
 uczenia są jednakowe dla wszystkich porównywanych metod i~nie były osobno strojone dla metody HET.
@@ -126,7 +122,6 @@ uczenia są jednakowe dla wszystkich porównywanych metod i~nie były osobno str
     \toprule
     Ustawienie & MNIST & ANIMAL"=10N & Fotopułapki \\
     \midrule
-    Ekstraktor cech & mała sieć splotowa & \begin{tabular}[t]{@{}c@{}}ResNet"=18\\(bez wstępnego\\uczenia)\end{tabular} & \begin{tabular}[t]{@{}c@{}}ResNet"=18\\(wstępnie uczona\\na ImageNet)\end{tabular} \\
     Liczba epok & 15 & 100 & 15 \\
     Rozmiar porcji & 128 & 128 & 32 \\
     Początkowy krok uczenia & 0,05 & 0,1 & 0,01 \\
@@ -144,7 +139,7 @@ $\alpha = 0{,}1$. Jako wartość wyjściową liczby czynników $R$ przyjęto lic
 trzy w~zbiorze MNIST i~pięć w~zbiorze ANIMAL"=10N; wpływ $R$ i~$\tau$ zbadano osobno
 w~podrozdziale~\ref{sec:ablacja}. Dla zdjęć z~fotopułapek przyjęto również $R = 5$. Rozszerzanie danych dla
 zbioru ANIMAL"=10N polega na losowym przycięciu obrazu uzupełnionego o~cztery piksele z~każdej strony oraz
-losowym odbiciu w~poziomie; operacje te wykonywane są bezpośrednio na karcie graficznej. Każda konfiguracja była uruchamiana z~trzema
+losowym odbiciu w~poziomie. Każda konfiguracja była uruchamiana z~trzema
 ziarnami losowości (0, 1, 2), które wpływają na inicjalizację wag, kolejność przykładów, rozszerzanie danych
 i~losowania Monte Carlo w~warstwie HET, ale nie na podział danych ani na wprowadzony szum.
 
@@ -175,52 +170,32 @@ z~podrozdziału~\ref{sec:szum}. Zmieniane są wyłącznie etykiety, a~obrazy poz
         etykietę losowej innej klasy. Wariant ten służy jako kontrola negatywna: model nie powinien w~nim
         znaleźć żadnych wyróżnionych par.
 \end{itemize}
-
-Poziom szumu w~wariantach S1 i~S2 dotyczy wyłącznie sześciu klas tworzących pary, a~w~wariancie S3 --
-wszystkich klas. Rzeczywisty udział błędnych etykiet w~całym zbiorze uczącym jest więc w~poszczególnych
-scenariuszach różny, co zestawiono w~tabeli~\ref{tab:szum-udzial}. W~szczególności scenariusze S2 i~S3,
-oba opisywane jako ,,30\%'', zawierają odpowiednio 18,3\% i~30,0\% błędnych etykiet.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Udział błędnych etykiet w~całym zbiorze uczącym MNIST (przed podziałem na część uczącą
-           i~walidacyjną) w~poszczególnych scenariuszach}
-  \label{tab:szum-udzial}
-  \small
-  \begin{tabular}{@{}lc@{}}
-    \toprule
-    Scenariusz & Błędne etykiety [\%] \\
-    \midrule
-    S1 pary 10\% & 6,1 \\
-    S1 pary 30\% & 18,4 \\
-    S1 pary 45\% & 27,6 \\
-    S2 zależny od obrazu 30\% & 18,3 \\
-    S3 symetryczny 30\% & 30,0 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+Scenariusz bez szumu oznaczono S0. Poziom szumu w~wariantach S1 i~S2 dotyczy wyłącznie sześciu klas tworzących
+pary, a~w~wariancie S3 -- wszystkich klas. Rzeczywisty udział błędnych etykiet w~całym zbiorze uczącym (przed
+podziałem na część uczącą i~walidacyjną) wynosi więc 6,1\%, 18,4\% i~27,6\% w~wariancie S1 z~poziomem 10\%,
+30\% i~45\%, 18,3\% w~wariancie S2 oraz 30,0\% w~wariancie S3.
 
 Szum wprowadza się jednokrotnie, do całego zbioru uczącego przed podziałem na część uczącą i~walidacyjną,
-a~wynik zapisuje się na dysku. Dzięki temu we wszystkich przebiegach etykiety są identyczne.
-Generator liczb losowych szumu ma własne ziarno, przesunięte względem ziarna podziału danych. Przesunięcie to
-wprowadzono po wykryciu błędu w~pierwszej wersji kodu: przy równych ziarnach losowa permutacja wybierająca
-przykłady do zaszumienia była identyczna z~permutacją wyznaczającą zbiór walidacyjny, przez co w~wariancie
-S3 zaszumiony został dokładnie cały zbiór walidacyjny. Po poprawce dodano test sprawdzający niezależność
-szumu od podziału danych.
+a~wynik zapisuje się na dysku. Dzięki temu we wszystkich przebiegach etykiety są identyczne. Generator liczb
+losowych szumu ma własne ziarno, przesunięte względem ziarna podziału danych; w~pierwszej wersji kodu równe
+ziarna sprawiały, że w~wariancie S3 zaszumiony był cały zbiór walidacyjny. Po poprawce dodano test
+sprawdzający niezależność szumu od podziału.
 
 % =====================================================================================================
 \section{Przygotowanie zbiorów danych}
 \label{sec:impl-dane}
 
-Zbiór ANIMAL"=10N~\cite{song2019selfie} zawiera 50\,000 obrazów uczących i~5\,000 testowych w~rozdzielczości
+Jako zbiór z~rzeczywistym szumem wybrano ANIMAL"=10N, a~nie CIFAR"=10N, ponieważ zbudowano go z~pięciu par
+podobnych klas, a~więc oczekiwana struktura pomyłek jest znana z~góry, co pozwala sprawdzić odnajdywanie par
+klas w~danych rzeczywistych. Zbiór ANIMAL"=10N~\cite{song2019selfie} zawiera 50\,000 obrazów uczących i~5\,000 testowych w~rozdzielczości
 $64 \times 64$ piksele, należących do dziesięciu klas tworzących pięć par: kot i~ryś, wilk i~kojot, jaguar i~gepard,
 szympans i~orangutan oraz chomik i~świnka morska. Etykiety zbioru uczącego zawierają rzeczywisty szum
-ludzki, szacowany przez autorów zbioru na około 8\%, natomiast zbiór testowy uznaje się za czysty. Podczas
-przeglądania obrazów zauważono, że opis zbioru przypisuje etykiecie~4 geparda, a~etykiecie~5 jaguara, podczas
-gdy obrazy wskazują odwrotnie: klasa~4 zawiera zwierzęta z~cętkami w~kształcie rozet, w~tym czarne pantery,
-a~klasa~5 gepardy. Poprawiono to w~nazwach klas; nie ma to wpływu na wyniki, ponieważ obie klasy tworzą tę
-samą parę. W~wariancie z~dodatkowym szumem (A2) do oryginalnych etykiet wprowadzono 20\% zamian wewnątrz
-każdej z~pięciu par, w~taki sam sposób jak w~wariancie S1. Zamiany te są znane, co pozwala ocenić, czy model
+ludzki, szacowany przez autorów zbioru na około 8\%, natomiast zbiór testowy uznaje się za czysty. Zbiór
+wczytano z~wersji z~surowymi obrazami, a~jego integralność sprawdzono sumą kontrolną MD5 (ang.\
+\emph{Message Digest~5}) i~licznością klas. Opis zbioru zamienia nazwy klas~4 i~5 (na obrazach klasa~4 to
+jaguar, a~5 -- gepard); poprawiono to w~nazwach klas, bez wpływu na wyniki, bo obie klasy tworzą tę samą parę.
+Oryginalne etykiety oznaczono jako scenariusz A1. W~wariancie z~dodatkowym szumem (A2) do oryginalnych etykiet
+wprowadzono 20\% zamian wewnątrz każdej z~pięciu par, w~taki sam sposób jak w~wariancie S1. Zamiany te są znane, co pozwala ocenić, czy model
 wskazuje błędne etykiety.
 
 Zbiór zdjęć z~fotopułapek pochodzi z~projektu Multispecies Campus UJ (Uniwersytet Jagielloński)~\cite{ujcampus}
@@ -283,9 +258,7 @@ wyników przystąpiono do właściwych eksperymentów.
 \section{Podsumowanie}
 \label{sec:impl-podsumowanie}
 
-Metodę HET i~metody odniesienia zaimplementowano we wspólnym środowisku, w~którym porównywane
-konfiguracje różnią się wyłącznie warstwą wyjściową lub funkcją straty, a~każdy przebieg jest w~pełni
+Metodę HET i~metody odniesienia zaimplementowano we wspólnym środowisku, w~którym każdy przebieg jest w~pełni
 opisany plikiem konfiguracyjnym. Szum etykiet wprowadzano w~sposób powtarzalny i~niezależny od podziału
-danych, a~poprawność warstwy HET potwierdzono testami jednostkowymi i~wynikami metod odniesienia. Tak
-przygotowane środowisko pozwala przejść do eksperymentów, które opisano
-w~rozdziale~\ref{ch:eksperymenty}.
+danych, a~poprawność warstwy HET potwierdzono testami jednostkowymi i~wynikami metod odniesienia.
+Eksperymenty opisano w~rozdziale~\ref{ch:eksperymenty}.

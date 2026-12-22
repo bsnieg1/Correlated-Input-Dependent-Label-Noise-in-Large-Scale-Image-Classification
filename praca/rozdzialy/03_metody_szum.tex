@@ -1,9 +1,8 @@
 \chapter{Metody uczenia z~błędnymi etykietami}
 \label{ch:metody}
 
-Rozdział~\ref{ch:podstawy} pokazał, że sieć uczona entropią krzyżową dopasowuje się do rozkładu
-zaszumionych etykiet i~przy dostatecznie długim uczeniu zapamiętuje błędne przykłady. Przeciwdziałanie temu
-zjawisku jest przedmiotem obszernej literatury. Rozdział porządkuje ją według podziału zaproponowanego przez
+Przeciwdziałanie zapamiętywaniu błędnych etykiet (podrozdział~\ref{sec:zapamietywanie}) jest przedmiotem
+obszernej literatury. Rozdział porządkuje ją według podziału zaproponowanego przez
 Songa i~in.~\cite{song2023}, którzy wyróżniają pięć grup metod: odporne architektury, regularyzację,
 odporne funkcje straty, dostosowanie straty (ang.\ \emph{loss adjustment}) oraz selekcję próbek. Dla każdej grupy przedstawiono jej główną ideę
 i~reprezentatywne przykłady; przegląd nie jest wyczerpujący. Przedostatni podrozdział umieszcza na tym tle
@@ -24,7 +23,7 @@ etykietach, a~po zakończeniu uczenia warstwę szumu się usuwa i~do przewidywan
 Zaletą takiego podejścia jest prosta interpretacja: nauczona macierz $\bm{T}$ pokazuje, które klasy są ze
 sobą mylone. Jego ograniczeniem jest założenie szumu typu NAR, czyli jednej macierzy przejść wspólnej dla
 wszystkich obrazów. Nie pozwala ono wyrazić tego, że ten sam kot raz bywa opisany jako ryś, a~raz nie,
-zależnie od jakości zdjęcia. Ponadto jednoczesne uczenie klasyfikatora i~macierzy przejść nie jest
+zależnie od jakości zdjęcia. Ponadto jednoczesne uczenie klasyfikatora i~macierzy przejść może nie być
 jednoznaczne: ten sam rozkład zaszumionych etykiet można uzyskać przy różnych podziałach ,,winy'' między obie
 części modelu.
 
@@ -34,18 +33,28 @@ części modelu.
 
 Druga grupa obejmuje techniki, które nie odnoszą się wprost do szumu etykiet, lecz utrudniają sieci
 dopasowanie się do pojedynczych przykładów, a~więc opóźniają zapamiętywanie błędów. Należą do nich klasyczne
-metody zapobiegania przeuczeniu: kara za duże wagi (wzór~\eqref{eq:erm}), losowe wyłączanie neuronów
+metody zapobiegania przeuczeniu: kara za duże wagi, losowe wyłączanie neuronów
 (ang.\ \emph{dropout})~\cite{srivastava2014} oraz rozszerzanie danych. Arpit i~in.~\cite{arpit2017}
 pokazali, że silniejsza regularyzacja wydłuża fazę, w~której sieć uczy się wzorców ogólnych, zanim zacznie
 zapamiętywać błędne etykiety. Z~tego samego powodu stosuje się wczesne zatrzymanie uczenia, choć jego
-skuteczność zależy od jakości zbioru walidacyjnego, który w~praktyce zwykle też jest zaszumiony.
+skuteczność zależy od jakości zbioru walidacyjnego, który w~praktyce zwykle też jest
+zaszumiony~\cite{song2023}.
 
-Do tej grupy zalicza się również metody modyfikujące cel uczenia. Wygładzanie etykiet~\cite{szegedy2016},
-opisane w~podrozdziale~\ref{sec:softmax}, osłabia nagrodę za pełną zgodność z~etykietą. Lukasik
+Do tej grupy zalicza się również metody modyfikujące cel uczenia. Wygładzanie etykiet
+(LS)~\cite{szegedy2016} zastępuje w~entropii krzyżowej rozkład docelowy skupiony w~klasie etykiety mieszaniną
+\begin{equation}
+  \bm{q} = (1 - \alpha)\,\bm{e}_y + \frac{\alpha}{K}\,\bm{1}, \qquad
+  \ell_{\mathrm{LS}}(\bm{z}, y) = -\sum_{k=1}^{K} q_k \log \softmax(\bm{z})_k ,
+  \label{eq:ls}
+\end{equation}
+gdzie $\bm{e}_y$ jest wektorem z~jedynką na pozycji $y$, a~$\alpha \in [0, 1)$ siłą wygładzania (w~pracy
+$\alpha = 0{,}1$). Osłabia to nagrodę za pełną zgodność z~etykietą i~zwykle poprawia kalibrację
+przewidywań~\cite{muller2019}. Lukasik
 i~in.~\cite{lukasik2020} pokazali, że ma ono działanie podobne do korekcji straty i~poprawia odporność na
 szum etykiet. Metoda \emph{mixup}~\cite{zhang2018mixup} uczy sieć na liniowych kombinacjach par obrazów
 i~odpowiadających im etykiet, co wymusza łagodne przejścia między klasami i~ogranicza wpływ pojedynczych
-błędnych przykładów. Metody regularyzacji są proste i~tanie, ale nie korzystają z~żadnej wiedzy o~strukturze
+błędnych przykładów. Do tej grupy Song i~in.~\cite{song2023} zaliczają też wstępne uczenie sieci na innych
+danych. Metody regularyzacji są proste i~tanie, ale nie korzystają z~żadnej wiedzy o~strukturze
 szumu, dlatego zwykle pełnią rolę uzupełnienia innych podejść lub punktu odniesienia. W~niniejszej pracy taką
 rolę pełni wygładzanie etykiet.
 
@@ -54,8 +63,8 @@ rolę pełni wygładzanie etykiet.
 \label{sec:odporne-straty}
 
 Trzecia grupa zastępuje entropię krzyżową funkcją straty, która z~założenia słabiej reaguje na przykłady
-o~bardzo niskim prawdopodobieństwie etykiety. Jak pokazano we wzorze~\eqref{eq:ce-grad}, entropia krzyżowa
-nadaje największą wagę właśnie tym przykładom, a~wśród nich znajduje się większość błędnych etykiet. Ghosh
+o~bardzo niskim prawdopodobieństwie etykiety. Pochodna entropii krzyżowej względem logitu
+klasy etykiety wynosi $\softmax(\bm{z})_y - 1$, a~więc jest największa co do modułu właśnie dla tych przykładów, a~wśród nich znajduje się większość błędnych etykiet. Ghosh
 i~in.~\cite{ghosh2017} wykazali, że funkcje straty spełniające warunek symetrii, na przykład średni błąd
 bezwzględny między rozkładem przewidywanym a~etykietą, są w~pewnych warunkach odporne na szum symetryczny.
 Uczenie z~ich użyciem jest jednak powolne i~na trudniejszych zbiorach prowadzi do niedouczenia
@@ -104,7 +113,7 @@ uznaną za czystą i~część zaszumioną, której etykiety odrzuca, a~następni
 częściowo nadzorowanego.
 
 Metody selekcji są często stosowane w~badaniach nad szumem etykiet, ale należą do najbardziej złożonych: wymagają kilku sieci lub wielu etapów uczenia i~mają dodatkowe hiperparametry, na przykład
-szacowany odsetek błędnych etykiet. Odrzucanie przykładów o~dużej stracie usuwa też część trudnych, lecz
+szacowany odsetek błędnych etykiet~\cite{song2023}. Odrzucanie przykładów o~dużej stracie usuwa też część trudnych, lecz
 poprawnie opisanych obrazów, które są dla modelu najbardziej pouczające.
 
 % =====================================================================================================

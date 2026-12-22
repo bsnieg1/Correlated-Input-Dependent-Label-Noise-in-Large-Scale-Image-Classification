@@ -6,8 +6,11 @@ uczy się, gdzie w~danych występują pomyłki etykiet, klasyfikuje obrazy lepie
 zrealizowano. Warstwę HET zaimplementowano od podstaw w~bibliotece PyTorch i~sprawdzono 42 testami
 jednostkowymi. Przeprowadzono eksperyment kontrolowany na zbiorze MNIST z~trzema rodzajami szumu,
 eksperyment na zbiorze ANIMAL"=10N z~rzeczywistym szumem ludzkim oraz eksperyment na zdjęciach
-z~fotopułapek, w~którym etykiety nadał model automatyczny. Łącznie wykonano 162 przebiegi uczenia: 105 na
-zbiorze MNIST, 33 na zbiorze ANIMAL"=10N i~24 na zdjęciach z~fotopułapek.
+z~fotopułapek, w~którym etykiety nadał model automatyczny, łącznie 162 przebiegi uczenia. Poza zakres
+oryginalnego artykułu wykraczają: sprawdzenie odnajdywania par mylonych klas przy znanej strukturze szumu
+i~z~kontrolami negatywnymi S0 i~S3, porównanie szumu zależnego od klasy i~od obrazu oraz obserwacja, że
+przewidywanie $\softmax(\bm{\mu})$ jest znacznie lepiej skalibrowane niż średnia z~losowań, gdy szum ma
+strukturę par.
 
 Odpowiedzi na pytania badawcze z~podrozdziału~\ref{sec:cel} są następujące.
 \begin{enumerate}
@@ -16,17 +19,12 @@ Odpowiedzi na pytania badawcze z~podrozdziału~\ref{sec:cel} są następujące.
         według walidacji nie przewyższa jednak istotnie wygładzania etykiet, a~na zbiorze ANIMAL"=10N
         z~dodatkowym szumem istotną przewagę nad CE (2,65~p.p.) dał tylko wariant HET"=diag. W~ostatniej
         epoce HET przewyższa CE we wszystkich scenariuszach MNIST z~co najmniej 30\% szumu (o~0,8--8,4~p.p.)
-        i~słabiej zapamiętuje błędne etykiety. Na zbiorze ANIMAL"=10N najwyższą dokładność w~ostatniej epoce
-        miało wygładzanie etykiet: w~scenariuszu A2 istotnie wyższą od obu wariantów HET, a~przy oryginalnych
-        etykietach istotnie wyższą tylko od CE. Na zbiorze MNIST przy niskim poziomie szumu i~przy czystych
-        danych różnice są nieistotne lub bezwzględnie znikome (do 0,2~p.p.).
-  \item \textbf{Kalibracja.} Średnia z~losowań, czyli przewidywany rozkład zaszumionych etykiet, nie jest
-        lepiej skalibrowana na czystym zbiorze testowym niż sieć CE, a~przy 45\% szumu w~parach jest
-        skalibrowana istotnie gorzej. Przewidywanie $\softmax(\bm{\mu})$, pomijające modelowany szum,
-        zmniejsza jednak błąd kalibracji przy szumie o~wyraźnej strukturze par: z~około 18\% do 1,7\% na
+        i~słabiej zapamiętuje błędne etykiety. Na zbiorze ANIMAL"=10N w~ostatniej epoce najlepsze było
+        wygładzanie etykiet, w~scenariuszu A2 istotnie lepsze od obu metod heteroskedastycznych.
+  \item \textbf{Kalibracja.} Średnia z~losowań nie jest lepiej skalibrowana na czystym zbiorze testowym niż sieć CE, a~przy 45\% szumu w~parach jest
+        skalibrowana istotnie gorzej. Przewidywanie $\softmax(\bm{\mu})$ zmniejsza jednak błąd kalibracji przy szumie o~wyraźnej strukturze par: z~około 18\% do 1,7\% na
         zbiorze MNIST w~scenariuszu S1 z~30\% szumu i~z~10,7\% do 3,0\% na zbiorze ANIMAL"=10N w~scenariuszu
-        A2. Przy oryginalnych etykietach ANIMAL"=10N i~na zdjęciach z~fotopułapek takiej poprawy nie
-        zaobserwowano.
+        A2. Przy oryginalnych etykietach ANIMAL"=10N i~na zdjęciach z~fotopułapek poprawy nie było.
   \item \textbf{Struktura szumu.} Metoda samodzielnie odnajduje pary mylonych klas: wszystkie trzy w~zbiorze
         MNIST przy szumie 30\% i~wyższym, cztery z~pięciu w~zbiorze ANIMAL"=10N z~oryginalnymi etykietami
         (piąta para jest najprawdopodobniej prawie wolna od szumu) i~wszystkich pięć po dodaniu szumu.
@@ -34,30 +32,36 @@ Odpowiedzi na pytania badawcze z~podrozdziału~\ref{sec:cel} są następujące.
   \item \textbf{Wkład korelacji.} W~stanie najlepszym według walidacji korelacje między klasami nie dają
         praktycznie istotnej przewagi w~dokładności nad wariantem HET"=diag. Przewaga taka pojawia się
         w~ostatniej epoce na zbiorze MNIST (S1 z~30\% i~45\% szumu oraz S2: 0,5--3,2~p.p.), a~na zbiorze
-        ANIMAL"=10N korelacje nie poprawiły dokładności. W~oryginalnym artykule wkład korelacji wyniósł na
-        zbiorze ImageNet 0,6~p.p., rósł z~długością uczenia i~był istotny statystycznie; efektu o~tej
-        względnej wielkości (zmniejszenia błędu o~około 3\%) praktycznie nie da się wykryć przy trzech powtórzeniach.
+        ANIMAL"=10N korelacje nie poprawiły dokładności. W~oryginalnym artykule wkład korelacji wyniósł
+        0,6~p.p.\ i~był istotny statystycznie, ale efektu o~tej względnej wielkości nie da się wiarygodnie
+        wykryć przy trzech powtórzeniach.
   \item \textbf{Wskazywanie błędnych etykiet.} Modele heteroskedastyczne wskazują błędne etykiety lepiej niż
         CE w~trudniejszych scenariuszach (AUROC 0,98 wobec 0,90 na zbiorze MNIST z~45\% szumu; na zbiorze
         ANIMAL"=10N 0,85 wobec 0,83, przy czym istotna jest tylko przewaga HET"=diag). Na zdjęciach
-        z~fotopułapek sieci uczone na etykietach ekspertów wskazują błędy modelu SpeciesNet z~AUROC
-        0,95--0,97, najniższym dla LS.
+        z~fotopułapek sieci uczone na samych etykietach SpeciesNet wskazują jego błędy z~AUROC około 0,72,
+        niewiele lepiej niż sama pewność SpeciesNet (0,705); sieci uczone na etykietach ekspertów
+        osiągają 0,95--0,97, a~różnice między metodami są niewielkie.
 \end{enumerate}
 
 Najważniejszym wnioskiem pracy jest to, że w~małej skali metoda HET działa zgodnie z~założeniami i~daje
-wgląd w~strukturę błędów w~danych, ale jej przewaga w~dokładności jest umiarkowana. Ogranicza się do
-sytuacji z~wysokim poziomem szumu i~najsilniej ujawnia się na zbiorze MNIST w~ostatniej epoce uczenia,
-w~której metoda słabiej zapamiętuje błędne etykiety. Praca jest zgodna z~oryginalnym artykułem co do
-niewielkiej skali wkładu korelacji (poza scenariuszem z~45\% szumu) i~jego wzrostu przy długim uczeniu, ale przy trzech powtórzeniach nie
-pozwala go potwierdzić w~stanie najlepszym według walidacji. Jednocześnie pokazuje użyteczność metody jako narzędzia do analizy etykiet.
+wgląd w~strukturę błędów w~danych, ale jej przewaga w~dokładności jest umiarkowana i~ogranicza się do
+wysokiego poziomu szumu, najsilniej w~ostatniej epoce uczenia na zbiorze MNIST. Praca jest zgodna z~oryginalnym artykułem co do
+niewielkiej skali wkładu korelacji (poza scenariuszem z~45\% szumu) oraz, jakościowo, co do tego, że wkład ten ujawnia
+się dopiero w~ostatniej epoce, ale przy trzech powtórzeniach nie pozwala go potwierdzić w~stanie najlepszym według walidacji.
 
 Wyniki wskazują kilka kierunków dalszych badań. Pierwszym jest dobór temperatury na zbiorze walidacyjnym
-lub jej uczenie, zaproponowane w~wariancie HET"=XL~\cite{collier2023}, ponieważ spośród zbadanych ustawień
-metody HET temperatura najsilniej wpływała na zapamiętywanie szumu (na zbiorze MNIST). Drugim jest
-sprawdzenie metody na zbiorach z~większą liczbą klas i~bardziej złożoną strukturą pomyłek, takich jak
-CIFAR"=100N~\cite{wei2022}, w~których przewaga korelacji może być większa. Trzecim jest połączenie metody HET z~selekcją próbek: wskazania błędnych etykiet
+lub jej uczenie, jak w~wariancie HET"=XL~\cite{collier2023}, ponieważ temperatura najsilniej wpływała na
+zapamiętywanie szumu. Drugim są zbiory z~większą liczbą klas
+i~bardziej złożoną strukturą pomyłek, takie jak CIFAR"=100N~\cite{wei2022}, w~których przewaga korelacji może być większa. Trzecim jest połączenie metody HET z~selekcją próbek: wskazania błędnych etykiet
 mogłyby posłużyć do oczyszczenia zbioru uczącego. W~zastosowaniu do zdjęć z~fotopułapek warto powtórzyć
 eksperyment na pełnym zbiorze, z~pustymi kadrami, oraz z~większym modelem wstępnie uczonym. Metoda nie
-jest przy tym związana z~obrazami: może być zastosowana do dowolnego klasyfikatora uczonego na zaszumionych
-etykietach, na przykład w~klasyfikacji ruchu sieciowego, w~której etykiety mogą pochodzić z~automatycznych
-reguł i~zawierać błędy.
+jest przy tym związana z~obrazami i~może być zastosowana na przykład w~klasyfikacji ruchu sieciowego,
+w~której etykiety pochodzące z~automatycznych reguł mogą zawierać błędy.
+
+% SZKIC -- autor musi dostosować zakres użycia AI do stanu faktycznego
+\noindent
+\textbf{Uwagi końcowe.} Przy realizacji pracy korzystano z~asystenta sztucznej inteligencji Claude firmy
+Anthropic. Narzędzie pomagało w~pisaniu i~testowaniu kodu (implementacja metod, skrypty uruchamiające
+eksperymenty, analiza wyników i~przygotowanie rysunków), w~redakcji i~korekcie językowej tekstu oraz
+w~sprawdzaniu danych bibliograficznych w~źródłach pierwotnych. Wszystkie treści przygotowane z~pomocą
+narzędzia autor sprawdził i~ponosi za nie pełną odpowiedzialność.

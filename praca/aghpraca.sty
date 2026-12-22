@@ -58,7 +58,11 @@
     \ifx\@fltovf\relax \clearpage
     \else \newpage\let\@fltovf\relax\FloatBarrier\fi
   \fi\endgroup}
-\RequirePackage[font=small, labelfont=bf, labelsep=period]{caption}
+% \needspace as in the needspace package (not installed locally): new page if less than #1 is left
+\providecommand\needspace[1]{\par\penalty-100\begingroup\setlength{\dimen@}{#1}%
+  \dimen@ii\pagegoal\advance\dimen@ii-\pagetotal\ifdim\dimen@>\dimen@ii\break\fi\endgroup}
+\RequirePackage[font=small, labelfont=bf, labelsep=period, singlelinecheck=false]{caption}
+\newcommand{\hd}[1]{\begin{tabular}[b]{@{}l@{}}#1\end{tabular}}  % two-line table header cell
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
 \setlist{itemsep=0.2em, topsep=0.4em}

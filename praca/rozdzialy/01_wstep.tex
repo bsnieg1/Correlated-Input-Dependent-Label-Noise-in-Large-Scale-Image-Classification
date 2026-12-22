@@ -18,10 +18,9 @@ Etykiety dużych zbiorów danych powstają zazwyczaj w~procesie, który z~natury
 osoby pracujące w~modelu zlecania drobnych zadań wielu wykonawcom przez internet (ang.\ \emph{crowdsourcing}),
 zwykle bez specjalistycznej wiedzy i~pod presją czasu. Inne etykiety tworzą automatycznie wcześniejsze modele
 lub reguły oparte na metadanych, np.\ na tekście otaczającym obraz na stronie internetowej. Nawet eksperci
-nie zgadzają się ze sobą w~mniej oczywistych przypadkach. Skala zjawiska zależy od zbioru i~bywa znaczna.
+nie zgadzają się ze sobą w~mniej oczywistych przypadkach~\cite{frenay2014, song2023}. Skala zjawiska zależy od zbioru i~bywa znaczna.
 W~zbiorze ANIMAL"=10N, zebranym z~internetu i~opisanym przez ludzi, około 8\% etykiet zbioru uczącego jest
-błędnych~\cite{song2019selfie}. Ponowne opisanie przez ludzi zbioru CIFAR"=10 (nazwa od instytucji
-Canadian Institute for Advanced Research), opublikowane jako zbiór CIFAR"=10N (N od ang.\ \emph{noisy}), dało od
+błędnych~\cite{song2019selfie}. Ponowne opisanie przez ludzi zbioru CIFAR"=10 (nazwa od instytucji Canadian Institute for Advanced Research), opublikowane jako zbiór CIFAR"=10N, dało od
 9,03\% błędów dla etykiet uzgodnionych głosowaniem większościowym do 40,21\% w~wariancie, w~którym wybierano
 najgorszą z~trzech odpowiedzi~\cite{wei2022}.
 
@@ -29,8 +28,7 @@ Błędy etykiet nie są przy tym rozłożone losowo. Człowiek, który opisuje z
 z~ciężarówką, ale łatwo pomyli go z~rysiem, a~wilka z~kojotem. Pomyłki koncentrują się zatem w~parach lub
 grupach podobnych klas i~częściej dotyczą zdjęć trudnych: nieostrych, ciemnych, przedstawiających zwierzę
 z~nietypowej perspektywy. Taki szum zależy jednocześnie od prawdziwej klasy i~od samego obrazu, co
-w~taksonomii Frénaya i~Verleysena odpowiada najtrudniejszej kategorii szumu, określanej jako NNAR
-(ang.\ \emph{noisy not at random})~\cite{frenay2014}.
+w~taksonomii Frénaya i~Verleysena odpowiada najtrudniejszej kategorii szumu, określanej jako NNAR (ang.\ \emph{noisy not at random})~\cite{frenay2014}.
 
 Konsekwencje błędnych etykiet dla uczenia głębokich sieci są poważne. Sieci o~dużej pojemności potrafią
 dopasować się do dowolnych etykiet, nawet całkowicie losowych~\cite{zhang2017}. W~trakcie długiego uczenia
@@ -46,9 +44,10 @@ przykładów, lecz wprost modelują niepewność etykiety zależną od obrazu. C
 zaproponowali warstwę wyjściową, która dodatkowo modeluje \emph{korelacje} między klasami, czyli uczy się,
 które klasy bywają ze sobą mylone dla danego obrazu. Metoda, nazywana w~dalszej części pracy HET (od ang.\ \emph{heteroscedastic}), została
 oceniona na zbiorach liczących od miliona do setek milionów obrazów i~od tysiąca do około 21 tysięcy klas.
-Wariant diagonalny badano wcześniej także w~małej skali ze sztucznym szumem, na zbiorach CIFAR"=10 i~SVHN
-(ang.\ \emph{Street View House Numbers})~\cite{collier2020}, natomiast zachowanie wariantu z~korelacjami
-w~małej skali, przy kilku czy kilkunastu klasach i~znanej strukturze szumu, nie było badane. Niniejsza praca ma na celu częściowe wypełnienie tej luki.
+Wariant diagonalny badano wcześniej także w~małej skali ze sztucznym szumem, na zbiorach CIFAR"=10 i~SVHN (ang.\ \emph{Street View House Numbers})~\cite{collier2020}, natomiast w~artykule~\cite{collier2021}
+wariantu z~korelacjami nie oceniano w~małej skali, a~w~przejrzanej literaturze nie znaleziono jego sprawdzenia
+w~warunkach znanej struktury szumu i~z~kontrolą negatywną. Niniejsza praca ma na celu częściowe wypełnienie tej
+luki.
 
 \section{Cel i~zakres pracy}
 \label{sec:cel}
@@ -68,15 +67,16 @@ Postawiono następujące pytania badawcze:
   \item Czy HET samodzielnie odnajduje pary klas, które są ze sobą mylone w~etykietach?
   \item Czy modelowanie korelacji między klasami daje korzyść ponad samo modelowanie niezależnego rozrzutu
         ocen każdej klasy? W~oryginalnej pracy przewaga ta wyniosła na zbiorze ImageNet ILSVRC"=2012
-        (1000 klas, dalej ImageNet) tylko 0,6 punktu procentowego (p.p.): 79,3\% wobec 78,7\%~\cite{collier2021}.
+        (ang.\ \emph{ImageNet Large Scale Visual Recognition Challenge}; 1000 klas, dalej ImageNet) tylko 0,6 punktu procentowego (p.p.): 79,3\% wobec 78,7\%~\cite{collier2021}.
   \item Czy na podstawie przewidywań modelu można wskazać przykłady z~błędną etykietą?
 \end{enumerate}
 
+\needspace{5\baselineskip}
 Zakres pracy obejmuje:
 \begin{itemize}
   \item własną implementację warstwy HET w~bibliotece PyTorch wraz z~testami;
   \item porównanie z~trzema metodami odniesienia: standardową entropią krzyżową, wygładzaniem etykiet
-        (ang.\ \emph{label smoothing}) oraz wariantem HET bez korelacji, z~diagonalną macierzą kowariancji (HET"=diag), który pozwala wyizolować
+        oraz wariantem HET bez korelacji, z~diagonalną macierzą kowariancji (HET"=diag), który pozwala wyizolować
         wkład samych korelacji;
   \item eksperyment kontrolowany na zbiorze MNIST (nazwa od Modified National Institute of Standards and
         Technology)~\cite{lecun1998}, w~którym szum etykiet jest wprowadzany
@@ -91,17 +91,26 @@ Zakres pracy obejmuje:
         gatunków, a~następnie poprawili eksperci, jako sprawdzenie metody w~zastosowaniu praktycznym.
 \end{itemize}
 
-Sieci dla zbiorów MNIST i~ANIMAL"=10N uczono od losowej inicjalizacji wag na pojedynczej karcie graficznej,
-bez wstępnego uczenia na innych zbiorach. Wyjątkiem jest eksperyment na zdjęciach z~fotopułapek, w~którym ze względu na niewielki rozmiar
-zbioru zastosowano sieć wstępnie uczoną na zbiorze ImageNet. Każdą konfigurację uruchomiono z~trzema
-ziarnami losowości, a~za przewagę jednej metody uznawano wyłącznie różnicę większą niż dwukrotność
-większego z~odchyleń standardowych.
+Wkład własny autora obejmuje całą praktyczną część pracy. Warstwę HET oraz metody odniesienia zaimplementowano
+od podstaw w~bibliotece PyTorch i~sprawdzono zestawem 42 testów jednostkowych, które porównują wyniki warstwy ze
+wzorami metody i~badają przypadki graniczne. Opracowano generator szumu etykiet w~trzech wariantach: w~parach
+klas, zależnego od obrazu (z~prawdopodobieństwem zamiany wyznaczanym przez pomocniczy model oceniający obrazy
+krzyżowo) oraz symetrycznego. Przygotowano zbiór zdjęć z~fotopułapek (wspólny zbiór 17 klas, podział według
+serii zdjęć) i~wykryto zamianę nazw dwóch klas w~opisie zbioru ANIMAL"=10N. Zaplanowano i~przeprowadzono
+162 przebiegi uczenia, a~następnie przeanalizowano dokładność, kalibrację i~wskazywanie błędnych etykiet oraz
+odczytano z~nauczonych modeli strukturę pomyłek.
+
+Za najważniejszy wkład pracy uważa się sprawdzenie,
+w~warunkach znanej struktury szumu i~z~kontrolą negatywną, czy korelacje między klasami odpowiadają
+rzeczywiście mylonym parom i~czy dają korzyść ponad wariant HET"=diag, czego w~oryginalnym artykule nie badano
+w~małej skali. Sieci dla zbiorów MNIST i~ANIMAL"=10N uczono od losowej inicjalizacji wag; jedynie
+w~eksperymencie na zdjęciach z~fotopułapek, ze względu na niewielki rozmiar zbioru, zastosowano sieć wstępnie
+uczoną na zbiorze ImageNet.
 
 \section{Układ pracy}
 \label{sec:uklad}
 
-Rozdział~\ref{ch:podstawy} wprowadza podstawy teoretyczne: sieci splotowe, funkcję softmax
-i~entropię krzyżową, rodzaje niepewności i~szumu etykiet, zapamiętywanie błędnych etykiet oraz narzędzia
+Rozdział~\ref{ch:podstawy} wprowadza podstawy teoretyczne: oznaczenia, rodzaje niepewności i~szumu etykiet, zapamiętywanie błędnych etykiet oraz narzędzia
 matematyczne. Rozdział~\ref{ch:metody} przedstawia przegląd metod
 uczenia z~błędnymi etykietami według podziału zaproponowanego przez Songa i~in.~\cite{song2023}
 i~umieszcza na tym tle modele heteroskedastyczne. Rozdział~\ref{ch:het} szczegółowo opisuje metodę HET,

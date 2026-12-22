@@ -14,36 +14,51 @@ parametrów); skrót HET przyjęto za późniejszą pracą tych samych autorów~
 \section{Model probabilistyczny}
 \label{sec:het-model}
 
-Punktem wyjścia jest model z~ukrytym szumem z~podrozdziału~\ref{sec:gumbel}. Etykieta $\ynoisy$ obrazu
-$\bm{x}$ powstaje jako wybór klasy o~największej ,,użyteczności'' $u_k$, przy czym wektor użyteczności jest
-sumą deterministycznej oceny i~losowego zaburzenia:
+Punktem wyjścia jest interpretacja funkcji softmax jako modelu z~ukrytym szumem. Niech
+\begin{equation}
+  u_k = z_k + g_k, \qquad \ynoisy = \argmax_{k} u_k ,
+  \label{eq:latent}
+\end{equation}
+gdzie $g_1, \dots, g_K$ są niezależnymi zmiennymi losowymi o~standardowym rozkładzie Gumbela. Wówczas
+prawdopodobieństwo wyboru klasy $k$ wynosi dokładnie $\softmax(\bm{z})_k$; wynik ten jest znany z~ekonometrii
+jako wielomianowy model logitowy~\cite{mcfadden1974}. Z~tej perspektywy standardowa sieć zakłada, że szum
+zaburzający oceny klas jest \emph{taki sam dla każdego obrazu} i~\emph{niezależny między klasami}. Oba
+założenia są sprzeczne z~charakterem rzeczywistych błędów etykiet opisanym
+w~podrozdziale~\ref{sec:problem}.
+
+Metoda HET zachowuje ten model, ale zastępuje zaburzenie Gumbela zaburzeniem normalnym o~kowariancji zależnej
+od obrazu (z~zastrzeżeniem omówionym niżej). Etykieta $\ynoisy$ obrazu $\bm{x}$ nadal
+powstaje jako wybór klasy o~największej ,,użyteczności'' $u_k$, przy czym wektor użyteczności jest sumą
+deterministycznej oceny i~losowego zaburzenia:
 \begin{equation}
   \bm{u} = \bm{\mu}(\bm{x}) + \bm{\varepsilon}, \qquad
   \bm{\varepsilon} \sim \N\bigl(\bm{0}, \bm{\Sigma}(\bm{x})\bigr), \qquad
   \ynoisy = \argmax_{k} u_k .
   \label{eq:het-generative}
 \end{equation}
-W~odróżnieniu od standardowej sieci, w~której zaburzenia mają rozkład Gumbela, są niezależne i~jednakowe dla
-wszystkich obrazów, tutaj zaburzenie ma rozkład normalny, a~jego macierz kowariancji $\bm{\Sigma}(\bm{x})$
-zależy od obrazu. Wariancje na przekątnej określają, jak niepewna jest ocena każdej klasy, a~kowariancje poza
+Wariancje na przekątnej macierzy $\bm{\Sigma}(\bm{x})$ określają, jak niepewna jest ocena każdej klasy, a~kowariancje poza
 przekątną opisują, które oceny zmieniają się wspólnie.
 
 Wektor średnich $\bm{\mu}(\bm{x})$ i~macierz $\bm{\Sigma}(\bm{x})$ oblicza warstwa wyjściowa z~wektora cech
-$\bm{h}$ (podrozdział~\ref{sec:sieci}). Prawdopodobieństwo etykiety $k$ jest prawdopodobieństwem, że to
+$\bm{h}$ (rozdział~\ref{ch:podstawy}). Prawdopodobieństwo etykiety $k$ jest prawdopodobieństwem, że to
 właśnie jej użyteczność okaże się największa. Wyrażenie to nie ma postaci analitycznej, dlatego zastępuje się
 nieciągłą funkcję $\argmax$ funkcją softmax z~temperaturą $\tau$:
 \begin{equation}
   p(\ynoisy = k \mid \bm{x})
   = \E_{\bm{u}}\bigl[\,[\argmax_j u_j = k]\,\bigr]
-  \approx \E_{\bm{u}}\bigl[\softmax(\bm{u}/\tau)_k\bigr] .
+  \approx \E_{\bm{u}}\bigl[\softmax(\bm{u}/\tau)_k\bigr] ,
   \label{eq:het-prob}
 \end{equation}
+gdzie $[\cdot]$ oznacza funkcję wskaźnikową, równą 1, gdy warunek jest spełniony, i~0 w~przeciwnym razie.
+
 Przy $\tau \to 0$ funkcja softmax dąży do wskazania klasy o~największej wartości, a~przybliżenie staje się
 dokładne. Ma ono przy tym ścisłą interpretację: na podstawie własności rozkładu Gumbela
-(podrozdział~\ref{sec:gumbel}) prawa strona wzoru~\eqref{eq:het-prob} jest prawdopodobieństwem, że
-$k = \argmax_j (\mu_j + \varepsilon_j + \tau g_j)$, gdzie $g_j$ są niezależnymi zmiennymi o~standardowym
+(wzór~\eqref{eq:latent}) prawa strona wzoru~\eqref{eq:het-prob} jest prawdopodobieństwem, że
+${k = \argmax_j (\mu_j + \varepsilon_j + \tau g_j)}$, gdzie $g_j$ są niezależnymi zmiennymi o~standardowym
 rozkładzie Gumbela. Przy $\tau > 0$ metoda HET dodaje więc szum normalny o~kowariancji zależnej od obrazu
-do szumu Gumbela o~skali $\tau$, a~zastępuje go dopiero w~granicy $\tau \to 0$. Parametry sieci wyznacza się przez minimalizację ujemnej log-wiarygodności zaszumionych etykiet,
+do szumu Gumbela o~skali $\tau$, a~zastępuje go dopiero w~granicy $\tau \to 0$.
+
+Parametry sieci wyznacza się przez minimalizację ujemnej log-wiarygodności zaszumionych etykiet,
 \begin{equation}
   \ell_{\mathrm{HET}}(\bm{x}, \ynoisy) = -\log p(\ynoisy \mid \bm{x}),
   \label{eq:het-loss}
@@ -97,7 +112,7 @@ edward2~\cite{tran2019}; w~opisie algorytmu w~artykule $\bm{d}(\bm{x})$ jest fun
 cech~\cite{collier2021}. Szczególnym przypadkiem jest $R = 0$, w~którym macierz $\bm{V}$ znika, a~kowariancja
 jest diagonalna. Ten wariant, oznaczany w~pracy jako HET"=diag, odpowiada modelowi Colliera
 i~in.~z~2020~roku~\cite{collier2020}: zachowuje zależność wariancji od obrazu, ale nie modeluje korelacji.
-Przy temperaturze $\tau = 1$, przyjętej w~pracy, wariant ten odpowiada według Colliera i~in.~\cite{collier2020, collier2021}
+Przy temperaturze $\tau = 1$, przyjętej w~pracy, wariant ten odpowiada według Colliera i~in.~\cite{collier2020}
 również modelowi Kendalla i~Gala~\cite{kendall2017}. Porównanie HET z~HET"=diag pozwala wyizolować wkład
 samych korelacji.
 
@@ -124,8 +139,7 @@ Prawdopodobieństwo etykiety szacuje się jako średnią
   \label{eq:het-mc}
 \end{equation}
 a~jej logarytm, potrzebny w~funkcji straty, oblicza się w~postaci stabilnej ze wzoru~\eqref{eq:log-mean-softmax}.
-Jak wynika z~nierówności Jensena, logarytm średniej z~próby jest obciążonym estymatorem; obciążenie maleje
-wraz z~liczbą losowań. Collier i~in.~\cite{collier2021} stosowali tę samą liczbę losowań podczas uczenia
+Collier i~in.~\cite{collier2021} stosowali tę samą liczbę losowań podczas uczenia
 i~oceny: 1000 w~większości eksperymentów i~10\,000 na zbiorze ImageNet ILSVRC"=2012. W~pracy przyjęto $S = 1000$
 zarówno podczas uczenia, jak i~podczas oceny modelu.
 
@@ -144,13 +158,10 @@ generatywnego opisu~\eqref{eq:het-generative}, ale funkcja softmax staje się wt
 a~oszacowania gradientu mają dużą wariancję. Wysoka temperatura wygładza rozkład i~stabilizuje uczenie kosztem
 wierności modelowi. Collier i~in.~\cite{collier2021} traktują temperaturę jako hiperparametr dobierany na
 zbiorze walidacyjnym, a~w~wariancie HET"=XL zaproponowano jej uczenie razem z~pozostałymi
-parametrami~\cite{collier2023}; tę drugą możliwość sprawdzono jednak tylko w~dużej skali.
-
-Warto zauważyć, że temperatura nie jest w~pełni niezależna od pozostałych parametrów. Ponieważ $\bm{\mu}$
-i~$\bm{V}$ są liniowymi funkcjami cech, sieć może je dokładnie przeskalować, mnożąc wagi, i~w~ten sposób
-częściowo skompensować zmianę $\tau$. Kompensacja nie jest jednak dokładna dla $\bm{d}$, ponieważ funkcja
-softplus nie jest jednorodna, a~duże zmiany wag utrudnia kara za ich wielkość. W~praktyce temperatura
-wpływa więc na przebieg uczenia. W~pracy przyjęto $\tau = 1$, a~wpływ wartości $\tau \in \{0{,}5;\ 1;\ 2\}$ zbadano w~podrozdziale~\ref{sec:ablacja}.
+parametrami~\cite{collier2023}; tę drugą możliwość sprawdzono jednak tylko w~dużej skali. Zmianę $\tau$ sieć
+mogłaby częściowo skompensować przeskalowaniem wag, ale nie w~pełni, ponieważ funkcja softplus nie jest
+jednorodna. W~pracy przyjęto $\tau = 1$, a~wpływ wartości $\tau \in \{0{,}5;\ 1;\ 2\}$ zbadano
+w~podrozdziale~\ref{sec:ablacja}.
 
 % =====================================================================================================
 \section{Koszt obliczeniowy}
@@ -161,13 +172,8 @@ wyjściowa ma ich $(D+1)\,K$. Dla sieci ResNet"=18 ($D = 512$), dziesięciu klas
 35\,910 parametrów, czyli o~30\,780 więcej niż warstwa liniowa. Stanowi to około 0,3\% liczby parametrów całej
 sieci. Liczba parametrów rośnie liniowo z~liczbą klas, ale ze współczynnikiem $D(R+2)$, dlatego przy tysiącach
 klas warstwa wyjściowa staje się największą częścią modelu. Ten problem rozwiązuje wariant
-HET"=XL~\cite{collier2023}, nieużywany w~niniejszej pracy.
-
-Koszt obliczeń wynika głównie z~losowania: dla każdego obrazu tworzy się macierz $S \times K$ użyteczności,
-a~składnik $\bm{V}\bm{\varepsilon}^{R}_s$ wymaga $S \cdot K \cdot R$ mnożeń. Przy dziesięciu klasach
-i~$S = 1000$ jest to wielkość porównywalna z~jedną niewielką warstwą sieci, a~więc pomijalna wobec kosztu
-ekstraktora cech typu ResNet"=18. W~bardzo małej sieci, takiej jak stosowana dla zbioru MNIST, koszt losowania
-jest już zauważalny. Zmierzone czasy uczenia przedstawiono w~podrozdziale~\ref{sec:ablacja}.
+HET"=XL~\cite{collier2023}, nieużywany w~niniejszej pracy. Koszt obliczeń wynika głównie z~losowania $S \times K$ użyteczności dla każdego obrazu; jest on pomijalny
+wobec kosztu sieci ResNet"=18, ale zauważalny w~małej sieci dla zbioru MNIST (podrozdział~\ref{sec:ablacja}).
 
 % =====================================================================================================
 \section{Odczytywanie struktury pomyłek}
@@ -193,8 +199,8 @@ decyduje znak różnicy $u_i - u_j$, której wariancja wynosi
   \label{eq:var-diff}
 \end{equation}
 Przy ustalonych wariancjach jest ona największa, gdy kowariancja $\Sigma_{ij}$ jest ujemna, czyli gdy wzrost
-jednej oceny towarzyszy spadkowi drugiej. Silnie ujemna korelacja oznacza więc, że jeśli oceny obu klas się
-wahają, to w~przeciwnych kierunkach, co sprzyja zamianie ich kolejności w~rankingu. Korelacja dodatnia
+jednej oceny towarzyszy spadkowi drugiej. Silnie ujemna korelacja oznacza więc przeciwne wahania obu ocen,
+co sprzyja zamianie ich kolejności. Korelacja dodatnia
 oznacza wspólne zmiany obu ocen, które nie zmieniają ich kolejności. Korelacja nie zależy jednak od skali:
 to, jak często dochodzi do zamiany, zależy dodatkowo od wariancji~\eqref{eq:var-diff} względem różnicy
 średnich $\mu_i - \mu_j$. Korelacja wskazuje więc, które klasy są ze sobą mylone, a~nie, jak często to się
@@ -208,9 +214,8 @@ znaczenie:
   \label{eq:corr-mean}
 \end{equation}
 gdzie $n_i$ jest liczbą obrazów testowych klasy $i$. Każdy element jest średnią po innym zbiorze obrazów,
-dlatego macierz $[\bar{\rho}_{ij}]$ nie jest macierzą korelacji. Zgodność z~rzeczywistą strukturą szumu mierzy się wskaźnikiem precyzja@$k$ (ang.\ \emph{precision@k}), czyli odsetkiem par
-ze znanego zbioru mylonych par wśród $k$ par o~najbardziej ujemnej średniej korelacji. Miary te odpowiadają na trzecie pytanie badawcze
-(podrozdział~\ref{sec:cel}).
+dlatego macierz $[\bar{\rho}_{ij}]$ nie jest macierzą korelacji. Zgodność z~rzeczywistą strukturą szumu mierzy się wskaźnikiem precyzja@$k$, czyli odsetkiem par
+ze znanego zbioru mylonych par wśród $k$ par o~najbardziej ujemnej średniej korelacji.
 
 % =====================================================================================================
 \section{Podsumowanie}
@@ -219,5 +224,4 @@ ze znanego zbioru mylonych par wśród $k$ par o~najbardziej ujemnej średniej k
 Metoda HET uzupełnia niezależny szum Gumbela, ukryty w~standardowej warstwie softmax, o~szum normalny
 o~macierzy kowariancji zależnej od obrazu. Nauczony model daje dwa tryby przewidywania: rozkład zaszumionych etykiet
 i~przewidywanie ,,czyste'' $\softmax(\bm{\mu}/\tau)$, a~uśrednione korelacje pozwalają odczytać, które klasy
-są ze sobą mylone. Implementację metody i~przygotowanie danych o~znanej strukturze szumu,
-potrzebne do sprawdzenia tych własności w~praktyce, opisano w~rozdziale~\ref{ch:implementacja}.
+są ze sobą mylone.
