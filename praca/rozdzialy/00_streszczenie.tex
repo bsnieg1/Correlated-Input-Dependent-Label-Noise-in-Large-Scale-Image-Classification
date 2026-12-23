@@ -12,8 +12,8 @@ zdjęciach z~fotopułapek opisanych przez model automatyczny i~poprawionych prze
 Metoda HET samodzielnie odnajduje pary mylonych klas i~nie wskazuje ich przy szumie symetrycznym. Przy
 wysokim poziomie szumu poprawia dokładność względem entropii krzyżowej na zbiorze MNIST (z~45\% zamian
 w~parach klas o~10,5 punktu procentowego), ale w~stanie najlepszym według walidacji nie przewyższa istotnie
-wygładzania etykiet, a~na zbiorze ANIMAL"=10N z~dodatkowym szumem istotnie lepszy od entropii krzyżowej był
-tylko wariant HET bez korelacji. Przewaga nad samą regularyzacją ujawnia się na zbiorze MNIST z~szumem
+wygładzania etykiet, a~na zbiorze ANIMAL"=10N z~dodatkowym szumem spośród metod heteroskedastycznych istotnie
+lepszy od entropii krzyżowej był tylko wariant HET bez korelacji. Przewaga nad samą regularyzacją ujawnia się na zbiorze MNIST z~szumem
 w~parach w~ostatniej epoce uczenia, głównie dla pełnej metody HET, która najsłabiej zapamiętuje błędne
 etykiety, oraz przy wskazywaniu błędnych etykiet. Wkład samych korelacji w~dokładność jest praktycznie istotny tylko
 w~ostatniej epoce na zbiorze MNIST (0,5--3,2 punktu procentowego); w~stanie najlepszym według walidacji
@@ -42,7 +42,7 @@ model and corrected by experts.
 HET discovers the pairs of confused classes on its own and finds no pairs under symmetric noise. At high
 noise levels it improves accuracy over cross-entropy on MNIST (by 10.5 percentage points with a 45\% flip
 rate within class pairs), but at the best-validation checkpoint it does not significantly outperform label
-smoothing, and on ANIMAL-10N with added noise only the HET variant without correlations was significantly
+smoothing, and on ANIMAL-10N with added noise only the HET variant without correlations (among the heteroscedastic methods) was significantly
 better than cross-entropy. The advantage over plain regularisation is visible on MNIST with pairwise noise in
 the last training epoch, mainly for the full HET model, which memorises the fewest noisy labels, and in the
 detection of mislabelled examples. The correlations themselves improve accuracy to a practically relevant degree only in the

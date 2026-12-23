@@ -16,8 +16,9 @@ We wszystkich eksperymentach porównano cztery metody, różniące się wyłącz
 straty: standardową entropię krzyżową (CE), wygładzanie etykiet z~$\alpha = 0{,}1$ (LS), wariant HET
 z~diagonalną macierzą kowariancji (HET"=diag, $R = 0$) oraz pełną metodę HET; dwie ostatnie nazywane są
 dalej łącznie metodami heteroskedastycznymi. Zbiór uczący dzielono na część
-uczącą (90\%) i~walidacyjną (10\%), a~zdjęcia z~fotopułapek -- według serii
-(podrozdział~\ref{sec:impl-dane}). Obie części zawierają ten sam szum etykiet, co odpowiada sytuacji praktycznej,
+uczącą (90\%) i~walidacyjną (10\%), a~zdjęcia z~fotopułapek (podrozdział~\ref{sec:impl-dane}) -- według serii, czyli zdjęć z~tej samej
+kamery wykonanych w~odstępach nie większych niż 120~s, z~zachowaniem proporcji klas, ponieważ fotopułapka
+wykonuje zwykle kilka zdjęć tego samego zwierzęcia. Obie części zawierają ten sam szum etykiet, co odpowiada sytuacji praktycznej,
 w~której nie ma dostępu do czystych danych. Czysty zbiór testowy oceniano wyłącznie na końcu uczenia
 i~nie korzystano z~niego przy wyborze żadnych ustawień.
 
@@ -68,7 +69,7 @@ w~rozdzielczości $28 \times 28$ pikseli. Po podziale otrzymano 54\,000 obrazów
 walidacyjnych. Zbadano sześć scenariuszy szumu, opisanych w~podrozdziale~\ref{sec:impl-szum}: czysty zbiór
 (S0), szum w~parach $1 \leftrightarrow 7$, $4 \leftrightarrow 9$ i~$3 \leftrightarrow 8$ na poziomie 10\%,
 30\% i~45\% (S1), szum w~tych samych parach zależny od obrazu ze średnim poziomem 30\% (S2) oraz szum
-symetryczny na poziomie 30\% (S3). Poziomy szumu w~scenariuszach S1 i~S2 dotyczą wyłącznie klas tworzących
+symetryczny na poziomie 30\% (S3), pełniący rolę kontroli negatywnej. Poziomy szumu w~scenariuszach S1 i~S2 dotyczą wyłącznie klas tworzących
 pary, dlatego udział błędnych etykiet w~całym zbiorze jest mniejszy (podrozdział~\ref{sec:impl-szum}).
 Wykonano 72 przebiegi główne (sześć scenariuszy, cztery metody, trzy ziarna) oraz 33 przebiegi analizy
 ustawień opisanej w~podrozdziale~\ref{sec:ablacja}, razem 105 przebiegów.
@@ -286,7 +287,9 @@ prawdopodobieństwo poprawnej klasy, zatem część szumu trafia do średnich $\
 \label{sec:animal}
 
 Zbiór ANIMAL"=10N (podrozdział~\ref{sec:impl-dane}) podzielono na 45\,000 obrazów uczących i~5\,000
-walidacyjnych, a~do oceny użyto 5\,000 obrazów testowych. Zbadano dwa scenariusze: oryginalne etykiety
+walidacyjnych, a~do oceny użyto 5\,000 obrazów testowych, uznawanych za czyste. Opis zbioru zamienia nazwy klas~4
+i~5: na obrazach klasa~4 to jaguar, a~klasa~5 -- gepard. Poprawiono to w~nazwach klas; nie wpływa to na wyniki,
+ponieważ obie klasy tworzą tę samą parę. Zbadano dwa scenariusze: oryginalne etykiety
 z~rzeczywistym szumem ludzkim na poziomie około 8\% (A1) oraz oryginalne etykiety z~dodatkowymi 20\% zamian
 wewnątrz par (A2). Ponieważ wszystkie klasy tworzą pary, w~scenariuszu A2 zamieniono 20\% wszystkich etykiet.
 Wykonano 24 przebiegi główne (dwa scenariusze, cztery metody, trzy ziarna) oraz dziewięć przebiegów analizy
@@ -572,7 +575,9 @@ całego szumu w~zbiorze.
 Ostatni eksperyment sprawdza metodę w~warunkach praktycznych, na zdjęciach z~fotopułapek opisanych
 w~podrozdziale~\ref{sec:impl-dane}. Zadaniem jest rozpoznanie gatunku zwierzęcia na zdjęciu, a~źródłem
 szumu jest automatyczny model SpeciesNet~\cite{gadot2024}, którego wyniki poprawili eksperci. Na zbiorze
-testowym SpeciesNet myli się w~141 z~461 przypadków (30,6\%). Zbiór jest mały, dlatego, inaczej niż
+testowym SpeciesNet myli się w~141 z~461 przypadków (30,6\%). Wspólny zbiór 17 klas obejmuje 14 taksonów
+(13 gatunków i~rodzaj kuna) oraz trzy klasy zbiorcze: ,,inny ptak'', ,,inny ssak'' i~,,pusty kadr''; do
+ostatniej trafiają w~etykietach SpeciesNet także wskazania człowieka i~pojazdu. Zbiór jest mały, dlatego, inaczej niż
 w~pozostałych eksperymentach, zastosowano sieć wstępnie uczoną na zbiorze ImageNet. Zbadano dwa
 warianty: uczenie na etykietach modelu SpeciesNet (krok 1) oraz na etykietach ekspertów (krok 2). W~obu
 przypadkach zbiór testowy zawiera etykiety ekspertów i~serie zdjęć niewidziane podczas uczenia. Wykonano
@@ -591,8 +596,9 @@ Sieci uczone na etykietach SpeciesNet osiągają tylko 55--57\%, czyli wyraźnie
 pochodzą etykiety. Mając do dyspozycji 2\,300 zdjęć uczących, sieć nie odtwarza jakości modelu uczonego na
 milionach zdjęć~\cite{gadot2024}, a~dodatkowo uczy się jego błędów. Spośród 141 błędów modelu SpeciesNet na zbiorze testowym
 77 (55\%) to przypisanie klasy ,,pusty kadr'' zdjęciu ze zwierzęciem, a~kolejne
-to przypisania klas zbiorczych ,,inny ssak'' (32) i~,,inny ptak'' (25). W~zbiorze testowym nie ma pustych kadrów
-(podrozdział~\ref{sec:impl-dane}), dlatego każde przewidywanie klasy ,,pusty kadr'' jest na nim błędem.
+to przypisania klas zbiorczych ,,inny ssak'' (32) i~,,inny ptak'' (25). Opublikowany zbiór zawiera wyłącznie zdjęcia ze zwierzętami
+(podrozdział~\ref{sec:impl-dane}), a~jedyne zdjęcie, któremu eksperci przypisali klasę ,,pusty kadr'', usunięto.
+Klasa ta występuje więc tylko w~etykietach SpeciesNet, a~każde jej przewidywanie na zbiorze testowym jest błędem.
 Wszystkie sieci uczone na etykietach SpeciesNet powielają ten błąd: 15--19\% ich przewidywań na zbiorze
 testowym to pusty kadr (dla sieci HET 35--39\% wszystkich jej błędów, rysunek~\ref{fig:uj-corr}).
 
