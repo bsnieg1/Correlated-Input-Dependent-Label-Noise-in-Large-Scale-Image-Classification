@@ -146,7 +146,7 @@ Szum w~zbiorze MNIST wprowadzono sztucznie w~trzech wariantach. Zmieniane są wy
         czystych etykietach. Prawdopodobieństwo
         zamiany wynosi $\min\bigl(0{,}45;\ \kappa \cdot p_{\mathrm{aux}}(j \mid \bm{x})\bigr)$, gdzie
         $p_{\mathrm{aux}}$ jest wyjściem modelu pomocniczego z~temperaturą~4, która łagodzi jego nadmierną
-        pewność. Stała $\kappa$ jest dobierana metodą bisekcji tak, aby prawdopodobieństwo zamiany w~klasie
+        pewność. Stała $\kappa$ jest dobierana metodą bisekcji tak, aby średnie prawdopodobieństwo zamiany w~klasie
         wynosiło 30\%. O~zamianie rozstrzyga następnie niezależne losowanie, więc poziom
         30\% jest osiągany tylko w~oczekiwaniu. Dla 28,5\% obrazów z~klas tworzących pary
         prawdopodobieństwo zamiany osiąga górne ograniczenie 0,45.
