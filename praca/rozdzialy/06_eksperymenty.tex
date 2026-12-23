@@ -2,95 +2,77 @@
 \label{ch:eksperymenty}
 
 W~rozdziale przedstawiono wyniki eksperymentów, które mają odpowiedzieć na pytania badawcze sformułowane
-w~podrozdziale~\ref{sec:cel}. Najpierw opisano wspólną metodykę i~stosowane miary. Następnie omówiono
-eksperyment kontrolowany na zbiorze MNIST, w~którym struktura szumu jest w~pełni znana, oraz eksperyment na
-zbiorze ANIMAL"=10N z~rzeczywistym szumem ludzkim. Kolejne podrozdziały dotyczą wpływu ustawień metody HET
+w~podrozdziale~\ref{sec:cel}. Na początku opisano wspólną metodykę i~stosowane metryki. Następnie omówiono
+eksperymenty na zbiorze MNIST, oraz eksperymenty na
+zbiorze ANIMAL"=10N. Kolejne podrozdziały dotyczą wpływu ustawień metody HET
 i~zdolności modeli do wskazywania błędnych etykiet. Ostatni eksperyment sprawdza metodę na zdjęciach
-z~fotopułapek, na których etykiety nadał model automatyczny, a~następnie poprawili eksperci.
+z~fotopułapek.
 
 % =====================================================================================================
 \section{Metodyka i~metryki}
 \label{sec:metodyka}
 
-We wszystkich eksperymentach porównano cztery metody, różniące się wyłącznie warstwą wyjściową lub funkcją
-straty: standardową entropię krzyżową (CE), wygładzanie etykiet z~$\alpha = 0{,}1$ (LS), wariant HET
-z~diagonalną macierzą kowariancji (HET"=diag, $R = 0$) oraz pełną metodę HET; dwie ostatnie nazywane są
-dalej łącznie metodami heteroskedastycznymi. Zbiór uczący dzielono na część
-uczącą (90\%) i~walidacyjną (10\%), a~zdjęcia z~fotopułapek (podrozdział~\ref{sec:impl-dane}) -- według serii, czyli zdjęć z~tej samej
-kamery wykonanych w~odstępach nie większych niż 120~s, z~zachowaniem proporcji klas, ponieważ fotopułapka
-wykonuje zwykle kilka zdjęć tego samego zwierzęcia. Obie części zawierają ten sam szum etykiet, co odpowiada sytuacji praktycznej,
-w~której nie ma dostępu do czystych danych. Czysty zbiór testowy oceniano wyłącznie na końcu uczenia
-i~nie korzystano z~niego przy wyborze żadnych ustawień.
+W każdym z eksperymentów porównano cztery metody, różniące się jedynie warstwą wyjściową lub funkcją
+straty: entropię krzyżową (CE), wygładzanie etykiet z~$\alpha = 0{,}1$ (LS), wariant HET
+z~diagonalną macierzą kowariancji (HET"=diag, $R = 0$) oraz pełną metodę HET. Zbiór dzielono na część
+uczącą (90\%) i~walidacyjną (10\%), a~zdjęcia z~fotopułapek (podrozdział~\ref{sec:impl-dane}) -- według serii, czyli zdjęć z~tej samej kamery wykonanych w~odstępach nie większych niż 120~s, aby niemal identyczne zdjęcia nie trafiały do różnych części. Proporcje klas w~częściach zachowano.
 
-Każdą konfigurację uruchomiono z~trzema ziarnami losowości, a~wyniki podano jako średnią $\pm$ odchylenie
-standardowe z~próby $s$. Przy trzech powtórzeniach odchylenie standardowe jest oszacowane mało dokładnie,
-dlatego przyjęto prostą regułę: różnicę między dwiema metodami uznaje się za istotną, jeśli jest większa niż
-dwukrotność większego z~ich odchyleń standardowych. Przy równych odchyleniach odpowiada ona w~przybliżeniu
-testowi t Studenta z~poziomem istotności około 0,07. Różnice bliskie progu traktuje się jako niepewne
-i~określa jako leżące na granicy progu, a~mniejsze -- jako mieszczące się w~granicach zmienności między
-powtórzeniami.
+Każdą z konfiguracji uruchomiono z~trzema ziarnami losowości, a~wyniki są ich średnią $\pm$ odchylenie
+standardowe z~próby $s$. Przy tylu powtórzeniach odchylenie standardowe nie jest oszacowane dokładnie,
+dlatego przyjęto że, różnicę między metodami uznaje się za istotną, w momencie gdy ich różnica przekroczy dwukrotność większego z~ich odchyleń standardowych. Przy równych odchyleniach odpowiada w~przybliżeniu
+testowi t Studenta z~poziomem istotności 0,07. Różnice bliskie progu uznaje się jako niepewne, a~mniejsze -- jako mieszczące się w~granicach zmienności powtórzeń.
 
-Regułę uzupełniają 95-procentowe przedziały ufności. Dla średniej z~trzech ziaren przedział ma postać
-$\bar{x} \pm t_{0{,}975;\,2}\, s/\sqrt{3} = \bar{x} \pm 2{,}48\,s$, gdzie $t_{0{,}975;\,2} = 4{,}303$ jest
+Regułę uzupełniają 95-procentowe przedziały ufności. Dla wykorzystywanej średniej przedział ma postać
+${\bar{x} \pm t_{0{,}975;\,2}\, s/\sqrt{3} = \bar{x} \pm 2{,}48\,s}$, gdzie $t_{0{,}975;\,2} = 4{,}303$ jest
 kwantylem rozkładu t Studenta o~dwóch stopniach swobody; takie przedziały zaznaczono na
 rysunku~\ref{fig:mnist-top1}. Dla najważniejszych porównań podano przedziały ufności różnicy średnich,
 wyznaczone testem t Welcha, który dopuszcza różne wariancje (tabela~\ref{tab:roznice}). Werdykty obu
-kryteriów są zgodne w~119 ze 120 porównań dokładności (wszystkie pary metod we wszystkich scenariuszach
-i~obu stanach); jedynym wyjątkiem jest leżąca na granicy progu różnica HET~$-$~CE w~scenariuszu S1 z~10\%
-szumu w~stanie najlepszym.
+kryteriów są zgodne w~119 ze 120 porównań dokładności; wyjątkiem jest  różnica HET~$-$~CE w~scenariuszu S1 z~10\% szumu w~stanie najlepszym leżąca na granicy progu.
 
 Zastosowano następujące miary:
 \begin{itemize}
-  \item dokładność na czystym zbiorze testowym, osobno dla stanu najlepszego
-        według zaszumionej walidacji i~dla ostatniej epoki; różnica między nimi mierzy zapamiętanie szumu
-        (podrozdział~\ref{sec:zapamietywanie}), a~dla zbioru ANIMAL"=10N podano też dokładność
-        \emph{top-2}, czyli odsetek przykładów, dla których prawdziwa klasa jest jedną z~dwóch najwyżej
-        ocenionych;
+  \item dokładność na czystym zbiorze testowym, osobno dla najlepszej
+         i~dla ostatniej epoki; ich różnica mierzy zapamiętanie szumu
+        (podrozdział~\ref{sec:zapamietywanie}). Dla zbioru ANIMAL"=10N podano dokładność
+        \emph{top-2}, czyli odsetek przykładów, przy których prawdziwa klasa jest jedną z~dwóch najbardziej prawdopodobnych;
   \item ujemną log-wiarygodność (NLL) i~oczekiwany błąd kalibracji (ECE) z~15 przedziałami
         (podrozdział~\ref{sec:kalibracja});
   \item średnie korelacje par klas i~wskaźnik precyzja@$k$, z~$k$ równym liczbie mylonych par
         (podrozdział~\ref{sec:het-interpretacja});
   \item pole pod krzywą ROC (AUROC) dla wskazywania błędnych etykiet w~zbiorze uczącym, z~wynikiem
         $-\log p(\ynoisy \mid \bm{x})$; miarę tę obliczono tylko tam, gdzie wiadomo, które etykiety są
-        błędne: w~zbiorze MNIST i~dla sztucznie dodanej części szumu w~zbiorze ANIMAL"=10N, a~w~eksperymencie
-        na zdjęciach z~fotopułapek -- na zbiorze testowym, dla którego znane są etykiety ekspertów
-        (podrozdział~\ref{sec:uj}).
+        błędne
 \end{itemize}
-Jeśli nie zaznaczono inaczej, przewidywania metody HET obliczano jako średnią z~${S = 1000}$ losowań
-(wzór~\eqref{eq:het-mc}). Drugi tryb przewidywania, $\softmax(\bm{\mu}/\tau)$ (podrozdział~\ref{sec:het-mc}),
-zapisywany jest dalej jako $\softmax(\bm{\mu})$, ponieważ we wszystkich eksperymentach głównych $\tau = 1$.
+Przewidywania metody HET obliczano jako średnią z~${S = 1000}$ losowań
+(wzór~\eqref{eq:het-mc}). Tryb przewidywania, $\softmax(\bm{\mu}/\tau)$ (podrozdział~\ref{sec:het-mc}),
+oznaczany jest dalej jako $\softmax(\bm{\mu})$, ponieważ dla wszystkich eksperymentów głównych przyjęto $\tau = 1$.
 
 % =====================================================================================================
 \section{Eksperyment kontrolowany na zbiorze MNIST}
 \label{sec:mnist}
 
 Zbiór MNIST~\cite{lecun1998} zawiera 60\,000 obrazów uczących i~10\,000 testowych odręcznie pisanych cyfr
-w~rozdzielczości $28 \times 28$ pikseli. Po podziale otrzymano 54\,000 obrazów uczących i~6\,000
-walidacyjnych. Zbadano sześć scenariuszy szumu, opisanych w~podrozdziale~\ref{sec:impl-szum}: czysty zbiór
+w~rozdzielczości $28 \times 28$ pikseli. Po podziale 54\,000 obrazów uczących i~6\,000
+walidacyjnych. Zbadano sześć scenariuszy szumu, opisanych w~podrozdziale~\ref{sec:impl-szum}:  zbiór czysty
 (S0), szum w~parach $1 \leftrightarrow 7$, $4 \leftrightarrow 9$ i~$3 \leftrightarrow 8$ na poziomie 10\%,
 30\% i~45\% (S1), szum w~tych samych parach zależny od obrazu ze średnim poziomem 30\% (S2) oraz szum
-symetryczny na poziomie 30\% (S3), pełniący rolę kontroli negatywnej. Poziomy szumu w~scenariuszach S1 i~S2 dotyczą wyłącznie klas tworzących
-pary, dlatego udział błędnych etykiet w~całym zbiorze jest mniejszy (podrozdział~\ref{sec:impl-szum}).
-Wykonano 72 przebiegi główne (sześć scenariuszy, cztery metody, trzy ziarna) oraz 33 przebiegi analizy
-ustawień opisanej w~podrozdziale~\ref{sec:ablacja}, razem 105 przebiegów.
+symetryczny na poziomie 30\% (S3), pełniący rolę kontroli negatywnej.
+Przeprowadzono 72 przebiegi główne (sześć scenariuszy, cztery metody, trzy ziarna) oraz 33 przebiegi analizy opisanej w~podrozdziale~\ref{sec:ablacja}, łącznie 105 przebiegów.
 
 \subsection{Dokładność klasyfikacji}
 
 Dokładność na czystym zbiorze testowym przedstawiono w~tabeli~\ref{tab:mnist-top1} i~na
-rysunku~\ref{fig:mnist-top1}. W~scenariuszu bez szumu wszystkie metody osiągają około 99,3\%, co potwierdza,
-że warstwa HET nie pogarsza wyników, gdy etykiety są poprawne. Przy szumie na poziomie 10\% sieć CE jest
-słabsza od pozostałych metod o~0,1--0,2~p.p.\ (15--20 obrazów na 10\,000; względem HET i~LS na granicy
-progu), a~przewaga HET nad HET"=diag (0,05~p.p.) formalnie przekracza próg przy odchyleniach 0,01~p.p., ale
-dotyczy zaledwie pięciu obrazów testowych. W~scenariuszach S1 z~30\% szumu i~S2
-wszystkie różnice w~stanie najlepszym według walidacji mieszczą się w~granicach zmienności między
-powtórzeniami, a~w~scenariuszu S3 próg przekracza jedynie przewaga LS nad CE (0,25~p.p., na granicy progu).
-W~ostatniej epoce metoda HET przewyższa natomiast CE istotnie we wszystkich scenariuszach z~co najmniej
+rysunku~\ref{fig:mnist-top1}. Bez szumu metody osiągają około 99,3\%, co potwierdza,
+że warstwa HET nie wpływa negatywnie na wyniki, gdy etykiety są poprawne. Przy szumie na poziomie 10\% sieć CE radzi sobie gorzej od pozostałych metod o~0,1--0,2~p.p., a~przewaga HET nad HET"=diag o~0,05~p.p. przekracza próg przy odchyleniach 0,01~p.p. W~scenariuszach S1 z~30\% szumu i~S2 różnice w~stanie najlepszym mieszczą się w~granicach zmienności między
+powtórzeniami, a~w~scenariuszu S3 próg przekracza jedynie przewaga LS nad CE o~0,25~p.p..
+W~ostatniej epoce metoda HET przewyższa CE istotnie w każdym ze scenariuszy z~co najmniej
 30\% szumu, w~tym o~2,2~p.p.\ w~scenariuszach S1 z~30\% szumu i~S2 oraz o~0,8~p.p.\ w~scenariuszu S3.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Dokładność [\%] na czystym zbiorze testowym MNIST (średnia $\pm$ odchylenie standardowe z~trzech
-           ziaren)}
+\needspace{18\baselineskip}
+\captionsetup{hypcap=false}.
+\begin{center}
+  \captionof{table}{Dokładność [\%] na czystym zbiorze testowym MNIST (średnia $\pm$ odchylenie standardowe
+           z~trzech ziaren)}
   \label{tab:mnist-top1}
   \small
   \begin{adjustbox}{max width=\textwidth}
@@ -114,42 +96,40 @@ W~ostatniej epoce metoda HET przewyższa natomiast CE istotnie we wszystkich sce
     S2 zależny od obrazu 30\% & 93,34 $\pm$ 0,34 & 94,62 $\pm$ 0,29 & 94,59 $\pm$ 0,14 & 95,57 $\pm$ 0,26 \\
     S3 symetryczny 30\% & 97,25 $\pm$ 0,21 & 98,23 $\pm$ 0,15 & 97,82 $\pm$ 0,14 & 98,03 $\pm$ 0,09 \\
     \bottomrule
-  \end{tabular}
+\end{tabular}
 \end{adjustbox}
-\end{table}
+\end{center}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mnist_dokladnosc}
-  \caption{Dokładność na czystym zbiorze testowym MNIST dla stanu najlepszego według walidacji (po lewej)
+  \caption{Dokładność na czystym zbiorze testowym MNIST dla najlepszej epoki (po lewej)
            i~dla ostatniej epoki (po prawej); punkty oznaczają średnią z~trzech ziaren, a~odcinki -- 95\%
-           przedział ufności średniej (rozkład t Studenta)}
+           przedział ufności średniej}
   \label{fig:mnist-top1}
 \end{figure}
 
-Wyraźne różnice pojawiają się przy najwyższym poziomie szumu. W~scenariuszu S1 z~45\% zamian dokładność CE
-spada do 84,1\%, podczas gdy HET osiąga 94,6\%. W~stanie najlepszym według walidacji przewaga HET nad
-HET"=diag (0,96~p.p.) i~nad LS (1,9~p.p.) mieści się jednak w~granicach zmienności, ponieważ wyniki
-wszystkich metod poza HET silnie zależą od ziarna (odchylenie standardowe 2--3~p.p.\ wobec 0,26~p.p.\ dla
-HET). Duża część zysku względem CE wynika zatem ze słabego wyniku sieci CE (84,1\%), a~wynik HET jest przy
-tym stabilniejszy.
+Najwyraźniejsze różnice pojawiają się przy wprowadzeniu najwyższego z testowanych szumów. W~scenariuszu S1 przy 45\% zamian dokładność CE
+zmniejsza się do 84,1\%, w momencie gdy HET osiąga 94,6\%. W najlepszym momencie przewaga HET nad
+HET"=diag (0,96~p.p.) i~nad LS (1,9~p.p.) mieści się w~granicach zmienności, ponieważ na wyniki
+wszystkich metod poza HET silnie wpływa ziarno (odchylenie standardowe 2--3~p.p.\ wobec 0,26~p.p.\ dla
+HET). Zysk względem CE wynika więc ze słabego wyniku sieci CE (84,1\%), w~momencie gdy wynik HET pozostaje stabilniejszy.
 
-Rozstrzygające różnice widać w~ostatniej epoce: HET osiąga 91,3\%, HET"=diag 88,1\%, LS 86,3\%, a~CE 82,8\%,
-i~wszystkie te różnice są istotne. Przewaga HET nad HET"=diag (3,2~p.p.) jest tu istotna, podobnie jak
+Różnice widać w~ostatniej epoce: HET osiąga 91,3\%, HET"=diag 88,1\%, LS 86,3\%, a~CE 82,8\%. Przewaga HET nad HET"=diag (3,2~p.p.) jest istotna, podobnie jak
 w~ostatniej epoce scenariuszy S1 z~30\% szumu (0,50~p.p.) i~S2 (0,97~p.p.). W~kontroli
-negatywnej S3 różnica między HET a~HET"=diag nie jest istotna, czego należało się spodziewać, ponieważ
-szum symetryczny nie wyróżnia żadnej pary klas.
+negatywnej S3 różnica między HET a~HET"=diag zgodnie z przewidywaniami nie jest istotna, ponieważ szum symetryczny nie jest skorelowany z podobieństwem żadnej pary klas.
 
-Źródło przewagi w~ostatniej epoce wyjaśniają krzywe uczenia przedstawione na rysunku~\ref{fig:mnist-curves}.
+Źródło tej przewagi wyjaśniają krzywe uczenia przedstawione na rysunku~\ref{fig:mnist-curves}.
 Lewy dolny wykres pokazuje, jaka część obrazów uczących z~błędną etykietą jest klasyfikowana zgodnie z~tą
-błędną etykietą, czyli jak silnie model zapamiętał szum. Po 15 epokach odsetek ten wynosi około 40\% dla CE,
+błędną etykietą, czyli poziom zapamiętanego szumu. Po 15 epokach odsetek ten wynosi około 40\% dla CE,
 około 34\% dla LS, około 26\% dla HET"=diag i~około 19\% dla HET. Metoda HET najsłabiej dopasowuje się do
 błędnych etykiet i~najczęściej przypisuje obrazom uczącym ich prawdziwą klasę (prawy górny wykres).
 Na końcu uczenia w~scenariuszu S1 z~30\% szumu zapamiętanych jest 7,5\% błędnych etykiet dla LS, 6,4\% dla
 HET"=diag i~3,9\% dla HET, a~w~scenariuszu S2 odpowiednio 22,2\%, 20,0\% i~14,7\%.
 
-\begin{figure}[htbp]
-  \centering
+\needspace{0.62\textheight}
+\begin{center}
+  \captionsetup{type=figure}
   \includegraphics[width=\textwidth]{mnist_krzywe_s1_45}
   \caption{Krzywe uczenia w~scenariuszu S1 z~45\% szumu: dokładność na zaszumionym zbiorze walidacyjnym
            (u~góry po lewej), odsetek obrazów uczących klasyfikowanych zgodnie z~prawdziwą klasą (u~góry po
@@ -157,14 +137,13 @@ HET"=diag i~3,9\% dla HET, a~w~scenariuszu S2 odpowiednio 22,2\%, 20,0\% i~14,7\
            oraz strata na zbiorze uczącym (u~dołu po prawej; dla LS strata zawiera składnik wygładzania,
            dlatego jest wyższa i~nie spada poniżej ok.~0,5); średnia i~odchylenie standardowe z~trzech ziaren}
   \label{fig:mnist-curves}
-\end{figure}
+\end{center}
 
 Porównanie scenariuszy S1 z~30\% szumu i~S2 pozwala ocenić wpływ zależności szumu od obrazu, ponieważ oba
-mają te same pary i~prawie taki sam udział błędnych etykiet (18,4\% i~18,3\%). Szum zależny od obrazu okazał się trudniejszy dla wszystkich metod: sieć CE
+mają te same pary i~zbliżony udział błędnych etykiet (18,4\% i~18,3\%). Szum zależny od obrazu okazał się trudniejszy dla każdej z metod: sieć CE
 traci 2,5~p.p.\ w~stanie najlepszym i~3,1~p.p.\ w~ostatniej epoce. Jednocześnie przewaga HET nad HET"=diag
 w~ostatniej epoce rośnie z~0,50 do 0,97~p.p., a~przewaga metod heteroskedastycznych we wskazywaniu błędnych
-etykiet jest wyraźniejsza (podrozdział~\ref{sec:wykrywanie}). Jest to zgodne z~założeniem, że metoda HET
-jest przeznaczona przede wszystkim dla szumu zależnego od obrazu.
+etykiet staje się wyraźniejsza (podrozdział~\ref{sec:wykrywanie}). Jest to zgodne z~założeniem tej metodyki.
 
 \subsection{Odnajdywanie par mylonych klas}
 
@@ -172,10 +151,9 @@ jest przeznaczona przede wszystkim dla szumu zależnego od obrazu.
 w~znanych parach i~wartości wskaźnika precyzja@3 -- w~tabeli~\ref{tab:mnist-corr}. W~scenariuszach S1
 z~szumem 30\% i~45\% oraz w~scenariuszu S2 trzy najbardziej ujemne korelacje przypadają we wszystkich
 powtórzeniach dokładnie na pary $1$--$7$, $4$--$9$ i~$3$--$8$, a~precyzja@3 wynosi 1. Przy szumie 10\%
-wskaźnik wynosi 0,89, ponieważ w~jednym z~trzech powtórzeń para $1$--$7$ nie znalazła się w~pierwszej
-trójce. Siła korelacji rośnie z~poziomem szumu: przy 10\% korelacje wynoszą od $-0{,}8$ do $-0{,}9$,
-a~przy 45\% około $-0{,}99$. Model odnalazł zatem pary mylonych klas bez żadnej informacji o~nich poza
-samymi etykietami.
+wskaźnik wynosi 0,89, ponieważ w~jednym z~trzech powtórzeń para $1$--$7$ nie pojawiła się w~pierwszej
+trójce. Siła korelacji rośnie wraz z~poziomem szumu: przy 10\% korelacje wynoszą od $-0{,}8$ do $-0{,}9$,
+a~przy 45\% około $-0{,}99$. Model odnalazł zatem pary mylonych klas bez żadnej dodatkowej informacji poza etykietami.
 
 \begin{figure}[htbp]
   \centering
@@ -214,18 +192,15 @@ samymi etykietami.
 \end{table}
 
 Ważnym wynikiem są oba scenariusze kontrolne. Bez szumu (S0) korelacje w~parach $1$--$7$, $4$--$9$
-i~$3$--$8$ są dodatnie, a~precyzja@3 wynosi 0. Najbardziej ujemne korelacje są wyraźnie słabsze niż
-w~scenariuszach z~szumem w~parach (w~macierzy uśrednionej po ziarnach, przedstawionej na
-rysunku~\ref{fig:mnist-corr}, najsilniejsza wynosi $-0{,}41$ dla pary $4$--$7$; tabela~\ref{tab:mnist-corr}
-podaje średnią z~minimów w~poszczególnych ziarnach) i~dotyczą głównie par z~cyfrą 4, co wskazuje raczej na cechę tej jednej klasy niż na podobieństwo konkretnej pary. Bez szumu
-można przy tym oczekiwać, że model przewiduje małą wariancję ocen, więc korelacje te mają niewielkie
-znaczenie praktyczne (podrozdział~\ref{sec:het-interpretacja}); samych wariancji nie zapisywano.
+i~$3$--$8$ są dodatnie, a~precyzja@3 wynosi 0. Najbardziej ujemne korelacje są dużo słabsze niż
+w~scenariuszach, w których wprowadzono szum. Przy niezmienionych etykietach model przewiduje małą wariancję ocen, więc korelacje te mają niewielkie
+znaczenie praktyczne (podrozdział~\ref{sec:het-interpretacja}).
 
 Przy szumie symetrycznym (S3) model uczy się wielu ujemnych korelacji rozłożonych na różne pary klas:
 w~macierzy $\bar\rho$ uśrednionej po ziarnach 28 z~45 par ma wartość poniżej $-0{,}3$, a~najsilniejsza
 wynosi $-0{,}76$. Odpowiada to szumowi zamieniającemu każdą klasę na dowolną inną. Żadna z~par $1$--$7$, $4$--$9$,
 $3$--$8$ nie jest przy tym wyróżniona, a~precyzja@3 również
-wynosi 0. Metoda nie ,,widzi'' zatem par tam, gdzie ich nie ma, co potwierdza poprawność implementacji
+wynosi 0. Metoda nie wytwarz zatem sztucznych par tam, gdzie nie istnieją, co potwierdza poprawność implementacji
 i~analizy.
 
 \subsection{Kalibracja i~tryby przewidywania}
@@ -298,17 +273,14 @@ liczby czynników $R$ (podrozdział~\ref{sec:ablacja}), razem 33 przebiegi po 10
 \subsection{Dokładność klasyfikacji}
 
 Wyniki przedstawiono w~tabeli~\ref{tab:animal-main}. Na oryginalnych etykietach (A1) wszystkie metody
-osiągają 84,4--85,5\%, co jest wynikiem wyższym niż raportowany dla sieci VGG"=19 uczonej entropią krzyżową
-(79,4\%) i~porównywalnym z~najlepszymi wynikami metod przeznaczonych do uczenia z~błędnymi etykietami z~tą architekturą: od
-80,2\% dla Co-teaching, przez 81,8\% dla SELFIE i~83,4\% dla metody PLC (ang.\ \emph{progressive label correction}), do 84,5\% dla połączenia Co-teaching
+osiągają 84,4--85,5\%, będące wyższym wynikiem niż raportowany dla sieci VGG"=19
+(79,4\%) i~porównywalnym z~najlepszymi wynikami metod przeznaczonych do uczenia z~błędnymi etykietami dla tej architektury: od
+80,2\% dla Co-teaching do 84,5\% dla połączenia Co-teaching
 z~losowym wyłączaniem neuronów~\cite{chen2022}. Porównanie dotyczy jednak innej architektury
-(podrozdział~\ref{sec:weryfikacja}). Najlepsze wyniki daje wygładzanie etykiet (85,5\%). Jedyną istotną różnicą w~tym scenariuszu
-jest przewaga LS nad CE (1,1~p.p.), natomiast przewaga LS nad HET i~HET"=diag mieści się w~granicach
-zmienności. HET (84,7\%), HET"=diag (84,7\%) i~CE (84,4\%) również nie różnią się istotnie. Dokładność w~ostatniej
-epoce jest praktycznie równa dokładności w~stanie najlepszym, a~stan najlepszy przypada na koniec uczenia
-(średnio między 89. a~97.~epoką, zależnie od metody). Sieci dopasowują wtedy ponad 99\% etykiet uczących, a~więc zapamiętują także
-większość błędnych etykiet, ale przy około 8\% rzeczywistego szumu nie obniża to dokładności na czystym
-zbiorze testowym.
+(podrozdział~\ref{sec:weryfikacja}). Najlepsze wyniki uzyskało wygładzanie etykiet (85,5\%). Jedyną istotną różnicą w~tym scenariuszu
+jest przewaga LS nad CE (1,1~p.p.), natomiast przewaga LS nad HET i~HET"=diag mieści się w~granicach tolerancji. HET (84,7\%), HET"=diag (84,7\%) i~CE (84,4\%) nie różnią się istotnie. Dokładności w~epokach
+ostatniej i najlepszej są praktycznie równe, a~stan najlepszy przypada na koniec uczenia. Sieci dopasowują wtedy ponad 99\% etykiet uczących, a~więc zapamiętują także
+większość błędnych etykiet, co przy około 8\% rzeczywistego szumu nie obniża  dokładności na czystym zbiorze testowym.
 
 \begin{table}[htbp]
   \centering
@@ -341,24 +313,21 @@ zbiorze testowym.
 \end{table}
 
 Po dodaniu 20\% zamian (A2) dokładność wszystkich metod spada, a~różnice między nimi rosną. W~stanie
-najlepszym według walidacji najlepszy jest HET"=diag (79,1\%), następnie HET (78,0\%), LS (77,8\%) i~CE
+najlepszym najwyższy wynik uzyskała metoda HET"=diag (79,1\%), następnie HET (78,0\%), LS (77,8\%) i~CE
 (76,4\%). Przewaga HET"=diag nad CE (2,65~p.p.) jest istotna, podobnie jak przewaga LS nad CE. Różnice między
 HET a~HET"=diag oraz między HET a~CE mieszczą się w~granicach zmienności, ponieważ wynik HET silnie zależy od
-ziarna. W~ostatniej epoce dokładność wszystkich metod spada do 72--73,5\%. Najwyższą ma wtedy wygładzanie
+ziarna. W~ostatniej epoce dokładność wszystkich metod spada do 72--73,5\%. Najwyższa przypada na wygładzanie
 etykiet (73,5\%), istotnie wyższą od HET i~HET"=diag (o~1,4~p.p.), a~metody heteroskedastyczne nie różnią
-się istotnie od CE. Istotna przewaga metod heteroskedastycznych nad CE, uzyskana tylko przez wariant
-HET"=diag, dotyczy zatem wyłącznie stanu najlepszego według walidacji.
+się istotnie od CE. Przewaga metod heteroskedastycznych nad CE, uzyskana przez wariant
+HET"=diag, dotyczy wyłącznie stanu najlepszego według walidacji.
 
-Przebieg uczenia w~scenariuszu A2 przedstawiono na rysunku~\ref{fig:animal-curves}. Przez mniej
-więcej 45 pierwszych epok wszystkie metody klasyfikują obrazy z~zamienioną etykietą zgodnie z~tą etykietą w~około 20\%
-przypadków, co odpowiada pomyłkom w~obrębie pary, a~nie zapamiętaniu szumu. Następnie, gdy krok uczenia
-maleje, odsetek ten szybko rośnie i~na końcu uczenia sięga 96--97\% dla wszystkich metod. Metody
-heteroskedastyczne wyraźnie opóźniają zapamiętywanie: odsetek 30\% osiągają we wszystkich ziarnach w~63.--65.~epoce,
+Przebieg uczenia w~scenariuszu A2 przedstawiono na rysunku~\ref{fig:animal-curves}. Przez mniej więcej 45 pierwszych epok sieci nie zapamiętują błędnych etykiet: spośród obrazów z~zamienioną etykietą około 20\% jest klasyfikowanych zgodnie z~tą etykietą, co odpowiada zwykłym pomyłkom w~obrębie pary. Następnie, gdy krok uczenia
+maleje, wzrost tego odsetka zaczyna przyspieszać i~na końcu uczenia sięga 96--97\% dla wszystkich metod. Metody
+heteroskedastyczne wyraźnie opóźniają zapamiętywanie: odsetek 30\% osiągają dla wszystkich ziaren w~63.--65.~epoce,
 wobec 54.--59.~epoki dla CE i~55.--56.~dla LS. W~stanie najlepszym, który dla wszystkich metod przypada
 średnio między 53. a~57.~epoką, różnice w~odsetku zapamiętanych etykiet są jednak jeszcze niewielkie (HET
 21,5\%, HET"=diag 22,7\%, CE 25,2\%, LS 27,3\%) i~mieszczą się w~granicach zmienności, a~LS przy największym
-odsetku osiąga wyższą dokładność niż CE. Opóźnienie zapamiętywania może zatem tylko częściowo tłumaczyć
-przewagę HET"=diag w~tym stanie. Nie zapobiega ono też zapamiętaniu szumu przy długim uczeniu.
+odsetku osiąga wyższą dokładność niż CE. Opóźnienie zapamiętywania może zatem tylko częściowo tłumaczyć przewagę HET"=diag w~tym stanie. Nie zapobiega ono też całkowicie zapamiętaniu szumu przy długim uczeniu.
 
 \begin{figure}[htbp]
   \centering
@@ -550,23 +519,21 @@ zwykle zupełnie nie pasuje do obrazu.
 \end{adjustbox}
 \end{table}
 
-Różnice ujawniają się w~trudniejszych scenariuszach. Przy szumie 45\% AUROC wynosi 0,981 dla HET, 0,974
+Różnice stają się zauważalne przy cięższych scenariuszach; -- gdy zbiór jest mocno zaszumiony lub gdy szansa na błąd zależy od wyglądu obrazu. Przy szumie 45\% AUROC wynosi 0,981 dla HET, 0,974
 dla HET"=diag, 0,958 dla LS i~tylko 0,895 dla CE. Przy szumie zależnym od obrazu metody heteroskedastyczne
 również prowadzą (0,994--0,995 wobec 0,987 dla CE i~0,989 dla LS). W~obu tych scenariuszach przewaga HET
 nad LS jest istotna, a~więc nie wynika z~samej regularyzacji; HET"=diag przekracza próg względem LS tylko
-przy szumie zależnym od obrazu. W~scenariuszu A2 na zbiorze ANIMAL"=10N obie metody heteroskedastyczne
-osiągają około 0,85 wobec 0,83 dla CE i~LS. Przewaga HET"=diag nad CE i~LS jest istotna, natomiast przewaga
+przy szumie zależnym od obrazu. W~scenariuszu A2 na zbiorze ANIMAL"=10N przewaga HET"=diag nad CE i~LS jest istotna, natomiast przewaga
 HET nad CE leży na granicy progu (różnica 0,022 przy progu 0,022), a~nad LS go nie przekracza.
 
-Prawdopodobnym wyjaśnieniem tej przewagi jest to, że metody heteroskedastyczne słabiej zapamiętują błędne etykiety
-(podrozdziały~\ref{sec:mnist} i~\ref{sec:animal}), zatem błędne przykłady zachowują wysoką stratę. Różnicy
-AUROC między HET"=diag a~LS w~scenariuszu S2 to jednak nie wyjaśnia, ponieważ oba modele zapamiętały
-w~stanie najlepszym około 7,6--7,7\% błędnych etykiet. Korelacje dają tu przewagę co najwyżej symboliczną: jedyna różnica między HET a~HET"=diag
+Wyjaśnieniem tej przewagi jest fakt, że metody heteroskedastyczne słabiej zapamiętują błędne etykiety
+(podrozdziały~\ref{sec:mnist} i~\ref{sec:animal}), zatem błędne przykłady zachowują wysoką stratę. Nie wyjaśnia to jednak różnicy
+AUROC między HET"=diag a~LS w~scenariuszu S2, ponieważ oba modele zapamiętały
+w~najlepszym stanie około 7,7\% błędnych etykiet. Jedyna różnica między HET a~HET"=diag
 przekraczająca próg (S2, 0,995 wobec 0,994) nie ma praktycznego znaczenia. Należy też zauważyć, że
 w~scenariuszu A2 za błędne uznaje się wyłącznie etykiety zamienione sztucznie. Przykłady z~oryginalnym,
-nieznanym szumem (około 8\%) liczone są jako poprawne, a~zamiana etykiety pierwotnie błędnej może ją
-przypadkiem poprawić. Wartości AUROC dla zbioru ANIMAL"=10N mogą być zatem zaniżone i~nie opisują wskazywania
-całego szumu w~zbiorze.
+nieznanym szumem (około 8\%) liczone są jako poprawne, a~zamiana etykiety pierwotnie błędnej może spowodować jej poprawienie. Wartości AUROC dla zbioru ANIMAL"=10N mogą być zatem zaniżone i~nie opisywać wskazywania
+całkowitego szumu w~zbiorze.
 
 % =====================================================================================================
 \section{Zastosowanie na zdjęciach z~fotopułapek}
