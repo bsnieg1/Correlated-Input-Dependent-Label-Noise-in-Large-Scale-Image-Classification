@@ -8,7 +8,7 @@ jednostkowymi. Przeprowadzono eksperyment kontrolowany na zbiorze MNIST z~trzema
 eksperyment na zbiorze ANIMAL"=10N z~rzeczywistym szumem ludzkim oraz eksperyment na zdjęciach
 z~fotopułapek, w~którym etykiety nadał model automatyczny, łącznie 162 przebiegi uczenia. Poza zakres
 oryginalnego artykułu wykraczają: sprawdzenie odnajdywania par mylonych klas przy znanej strukturze szumu
-i~z~kontrolami negatywnymi S0 i~S3, porównanie szumu zależnego od klasy i~od obrazu oraz obserwacja, że
+i~ze scenariuszami kontrolnymi S0 i~S3, porównanie szumu zależnego od klasy i~od obrazu oraz obserwacja, że
 przewidywanie $\softmax(\bm{\mu})$ jest znacznie lepiej skalibrowane niż średnia z~losowań, gdy szum ma
 strukturę par.
 
@@ -54,7 +54,7 @@ lub jej uczenie, jak w~wariancie HET"=XL~\cite{collier2023}, ponieważ temperatu
 zapamiętywanie szumu. Drugim są zbiory z~większą liczbą klas
 i~bardziej złożoną strukturą pomyłek, takie jak CIFAR"=100N~\cite{wei2022}, w~których przewaga korelacji może być większa. Trzecim jest połączenie metody HET z~selekcją próbek: wskazania błędnych etykiet
 mogłyby posłużyć do oczyszczenia zbioru uczącego. W~zastosowaniu do zdjęć z~fotopułapek warto powtórzyć
-eksperyment na pełnym zbiorze, z~pustymi kadrami, oraz z~większym modelem wstępnie uczonym. Metoda nie
+eksperyment na pełnym zbiorze oraz z~większym modelem wstępnie uczonym. Metoda nie
 jest przy tym związana z~obrazami i~może być zastosowana na przykład w~klasyfikacji ruchu sieciowego,
 w~której etykiety pochodzące z~automatycznych reguł mogą zawierać błędy.
 

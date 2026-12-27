@@ -181,7 +181,7 @@ i~zawiera 3\,223 zdjęcia zwierząt wykonane fotopułapkami. Każde zdjęcie ma 
 nadaną przez model SpeciesNet~\cite{gadot2024}, oraz etykietę ekspertów, którzy poprawili
 wyniki modelu. Nazwy gatunków w~obu źródłach odwzorowano na wspólny zbiór 17 klas.
 
-Opublikowany zbiór zawiera wyłącznie zdjęcia ze zwierzętami. Z~dołu każdego zdjęcia wycięto pasek
+Z~dołu każdego zdjęcia wycięto pasek
 z~datą i~temperaturą, a~obrazy przeskalowano do rozmiaru $240 \times 448$ pikseli. Podczas uczenia z~obrazu
 wycinany jest losowo fragment $224 \times 416$ pikseli. Po usunięciu jedynego zdjęcia, któremu eksperci przypisali klasę ,,pusty kadr'', otrzymano 2\,300 zdjęć uczących oraz po 461 walidacyjnych i~testowych.
 
@@ -197,7 +197,7 @@ $\bm{\Sigma}$. Pozostałe testy obejmują metryki (sprawdzane na przykładach po
 szumu. Na koniec sprawdzono
 metody odniesienia: na czystym zbiorze MNIST wszystkie osiągnęły około 99,3\%, a~sieć CE na zbiorze
 ANIMAL"=10N -- 84,4\%, więcej niż 79,4\% raportowane dla sieci VGG"=19 (nazwa od zespołu Visual Geometry
-Group)~\cite{song2019selfie, chen2022}.
+Group) uczonej entropią krzyżową~\cite{song2019selfie, chen2022}.
 
 % =====================================================================================================
 \section{Podsumowanie}
