@@ -659,12 +659,6 @@ i~tu niewielkie.
 \end{adjustbox}
 \end{table}
 
-Przykłady etykiet uznanych w~kroku~1 za najbardziej podejrzane przedstawiono na
-rysunku~\ref{fig:uj-galeria}. Wśród 12 najbardziej podejrzanych etykiet tylko cztery (33\%) to
-rzeczywiste błędy. Większość wskazań dotyczy trudnych zdjęć: nocnych, prześwietlonych lub takich, na
-których zwierzę znajduje się na brzegu kadru. Pokazuje to, że w~tak małym zbiorze sieć uczona na
-etykietach automatycznych przejmuje słabości ich źródła, zamiast je korygować.
-
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{uj_podejrzane_etykiety}
@@ -680,10 +674,10 @@ etykietach automatycznych przejmuje słabości ich źródła, zamiast je korygow
 \label{sec:eksperymenty-podsumowanie}
 
 Eksperymenty pokazały, że metoda HET nie pogarsza wyników przy czystych etykietach i~poprawnie odtwarza
-strukturę szumu: odnajduje znane pary mylonych klas, a~w~kontroli negatywnej nie wskazuje żadnych par.
-W~stanie najlepszym według walidacji przewaga metod heteroskedastycznych nad CE jest istotna tylko przy
-wysokim szumie (S1 z~45\% szumu, w~scenariuszu A2 tylko dla HET"=diag) i~na granicy progu w~scenariuszu S1
-z~10\% szumu, a~nad wygładzaniem etykiet -- w~żadnym scenariuszu (tabela~\ref{tab:roznice}). W~ostatniej
+strukturę szumu: odnajduje znane pary mylonych klas, a~w~kontroli negatywnej par nie wskazuje.
+W~najlepszym stanie przewaga metod heteroskedastycznych nad CE jest istotna jedynie przy
+wysokim zaszumieniu i~na granicy progu w~scenariuszu S1
+z~10\% szumu, a~nad wygładzaniem etykiet -- w~żadnym z przeprowadzonych scenariuszy (tabela~\ref{tab:roznice}). W~ostatniej
 epoce na zbiorze MNIST pełna metoda HET istotnie przewyższa LS i~HET"=diag w~scenariuszach S1 z~30\%
 i~45\% szumu oraz S2 i~tylko tam korelacje mają praktycznie istotny wkład, a~w~scenariuszu A2 lepsze od obu metod
 heteroskedastycznych jest wygładzanie etykiet. W~trudniejszych scenariuszach (S1 z~45\% szumu, S2, A2)
