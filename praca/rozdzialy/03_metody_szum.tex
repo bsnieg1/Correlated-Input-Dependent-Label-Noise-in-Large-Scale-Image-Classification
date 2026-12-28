@@ -5,8 +5,8 @@ Przeciwdziałanie zapamiętywaniu błędnych etykiet (podrozdział~\ref{sec:zapa
 obszernej literatury. Rozdział porządkuje ją według podziału zaproponowanego przez
 Songa i~in.~\cite{song2023}, którzy wyróżniają pięć grup metod: odporne architektury, regularyzację,
 odporne funkcje straty, dostosowanie straty (ang.\ \emph{loss adjustment}) oraz selekcję próbek. Dla każdej grupy przedstawiono jej główną ideę
-i~reprezentatywne przykłady; przegląd nie jest wyczerpujący. Przedostatni podrozdział umieszcza na tym tle
-modele heteroskedastyczne, do których należy badana metoda HET, a~ostatni podsumowuje rozdział.
+i~reprezentatywne przykłady. Przedostatni podrozdział umieszcza na tym tle
+modele heteroskedastyczne.
 
 % =====================================================================================================
 \section{Odporne architektury}
@@ -15,32 +15,30 @@ modele heteroskedastyczne, do których należy badana metoda HET, a~ostatni pods
 Pierwsza grupa metod modyfikuje samą budowę sieci, dodając do niej element, który jawnie modeluje proces
 powstawania błędów. Najprostszym przykładem jest warstwa adaptacji do szumu (ang.\ \emph{noise adaptation
 layer}) zaproponowana przez Goldbergera i~Ben-Reuvena~\cite{goldberger2017}. Na wyjście zwykłego klasyfikatora,
-który ma przewidywać prawdziwą klasę $y$, nakłada się dodatkową warstwę liniową z~normalizacją softmax,
+który ma przewidywać klasę $y$, nakłada się dodatkową warstwę liniową z~normalizacją softmax,
 odpowiadającą macierzy przejść $\bm{T}$ ze wzoru~\eqref{eq:transition}. Całość uczy się na zaszumionych
 etykietach, a~po zakończeniu uczenia warstwę szumu się usuwa i~do przewidywania stosuje się wyłącznie klasyfikator
 ,,czysty''.
 
 Zaletą takiego podejścia jest prosta interpretacja: nauczona macierz $\bm{T}$ pokazuje, które klasy są ze
 sobą mylone. Jego ograniczeniem jest założenie szumu typu NAR, czyli jednej macierzy przejść wspólnej dla
-wszystkich obrazów. Nie pozwala ono wyrazić tego, że ten sam kot raz bywa opisany jako ryś, a~raz nie,
-zależnie od jakości zdjęcia. Ponadto jednoczesne uczenie klasyfikatora i~macierzy przejść może nie być
-jednoznaczne: ten sam rozkład zaszumionych etykiet można uzyskać przy różnych podziałach ,,winy'' między obie
-części modelu.
+wszystkich obrazów. Nie pozwala ono wyrazić tego. Dodatkowo jednoczesne uczenie klasyfikatora i~macierzy przejść może nie być
+jednoznaczne.
 
 % =====================================================================================================
 \section{Regularyzacja}
 \label{sec:regularyzacja}
 
-Druga grupa obejmuje techniki, które nie odnoszą się wprost do szumu etykiet, lecz utrudniają sieci
-dopasowanie się do pojedynczych przykładów, a~więc opóźniają zapamiętywanie błędów. Należą do nich klasyczne
-metody zapobiegania przeuczeniu: kara za duże wagi, losowe wyłączanie neuronów
+Druga grupa obejmuje techniki, które utrudniają sieci nadmierne
+dopasowanie się do pojedynczych przykładów, co powoduje opóźnienie zapamiętywania błędów. Należą do nich klasyczne
+metody zapobiegające przeuczeniu: kara za duże wagi, losowe wyłączanie neuronów
 (ang.\ \emph{dropout})~\cite{srivastava2014} oraz rozszerzanie danych. Arpit i~in.~\cite{arpit2017}
-pokazali, że silniejsza regularyzacja wydłuża fazę, w~której sieć uczy się wzorców ogólnych, zanim zacznie
-zapamiętywać błędne etykiety. Z~tego samego powodu stosuje się wczesne zatrzymanie uczenia, choć jego
-skuteczność zależy od jakości zbioru walidacyjnego, który w~praktyce zwykle też jest
+pokazali, że mocniejsza regularyzacja wydłuża fazę, w~której sieć uczy się ogólnych wzorców, zanim zacznie
+zapamiętywać etykiety z błędami. Z~tego samego powodu stosowane jest wczesne zatrzymanie uczenia, choć jego
+skuteczność zależy od jakości zbioru walidacyjnego, który zazwyczaj również jest
 zaszumiony~\cite{song2023}.
 
-Do tej grupy zalicza się również metody modyfikujące cel uczenia. Wygładzanie etykiet
+Do tej grupy zaliczane są również metody modyfikujące cel uczenia. Wygładzanie etykiet
 (LS)~\cite{szegedy2016} zastępuje w~entropii krzyżowej rozkład docelowy skupiony w~klasie etykiety mieszaniną
 \begin{equation}
   \bm{q} = (1 - \alpha)\,\bm{e}_y + \frac{\alpha}{K}\,\bm{1}, \qquad
@@ -48,13 +46,13 @@ Do tej grupy zalicza się również metody modyfikujące cel uczenia. Wygładzan
   \label{eq:ls}
 \end{equation}
 gdzie $\bm{e}_y$ jest wektorem z~jedynką na pozycji $y$, a~$\alpha \in [0, 1)$ siłą wygładzania (w~pracy
-$\alpha = 0{,}1$). Osłabia to nagrodę za pełną zgodność z~etykietą i~zwykle poprawia kalibrację
+$\alpha = 0{,}1$). Osłabia to nagrody za pełną zgodność z~etykietą i~zwykle wpływa na poprawę kalibracji
 przewidywań~\cite{muller2019}. Lukasik
-i~in.~\cite{lukasik2020} pokazali, że ma ono działanie podobne do korekcji straty i~poprawia odporność na
+i~in.~\cite{lukasik2020} zauważyli, że ma ono działanie podobne do korekcji straty i~poprawia odporność na
 szum etykiet. Metoda \emph{mixup}~\cite{zhang2018mixup} uczy sieć na liniowych kombinacjach par obrazów
-i~odpowiadających im etykiet, co wymusza łagodne przejścia między klasami i~ogranicza wpływ pojedynczych
-błędnych przykładów. Do tej grupy Song i~in.~\cite{song2023} zaliczają też wstępne uczenie sieci na innych
-danych. Metody regularyzacji są proste i~tanie, ale nie korzystają z~żadnej wiedzy o~strukturze
+i~odpowiadających im etykiet, co wymusza łagodniejsze przejścia między klasami i~ogranicza wpływ jednostkowych
+błędnych przykładów. Do grupy tej Song i~in.~\cite{song2023} zaliczają też wstępne uczenie sieci na innych
+danych. Metody regularyzacji są proste i~tanie, ale nie wykorzystują wiedzy o~strukturze
 szumu, dlatego zwykle pełnią rolę uzupełnienia innych podejść lub punktu odniesienia. W~niniejszej pracy taką
 rolę pełni wygładzanie etykiet.
 
@@ -76,7 +74,7 @@ płynnie przechodzącym od entropii krzyżowej do średniego błędu bezwzględn
 (ang.\ \emph{symmetric cross entropy}, SCE)~\cite{wang2019sce} dodaje do zwykłej entropii krzyżowej składnik
 odwrotny, w~którym role rozkładu przewidywanego i~etykiety są zamienione. Wspólną cechą tej grupy jest to, że
 odporność dotyczy wszystkich przykładów jednakowo: funkcja straty nie wie, które pomyłki są wiarygodne,
-a~które absurdalne.
+a~które nie mają szans się zdarzyć.
 
 % =====================================================================================================
 \section{Dostosowanie straty}
@@ -86,16 +84,13 @@ Czwarta grupa modyfikuje wartość straty lub etykietę dla każdego przykładu 
 szumu. Należą do niej m.in.\ korekcja straty (ang.\ \emph{loss correction}) i~poprawianie etykiet
 (ang.\ \emph{label refurbishment}). Patrini i~in.~\cite{patrini2017} zaproponowali dwa warianty korekcji z~użyciem macierzy przejść
 $\bm{T}$. W~korekcji ,,w przód'' (ang.\ \emph{forward correction}) przewidywany rozkład prawdziwych klas
-mnoży się przez $\bm{T}$ i~dopiero wynik porównuje z~zaszumioną etykietą, analogicznie jak w~warstwie
-adaptacji do szumu. W~korekcji ,,wstecz'' (ang.\ \emph{backward correction}) koryguje się samą wartość straty
-odwrotnością macierzy $\bm{T}$. Obie metody wymagają oszacowania macierzy przejść, co w~praktyce wykonuje się
-na podstawie przykładów, które model uczony najpierw na zaszumionych danych klasyfikuje z~największą
-pewnością.
+mnoży się przez $\bm{T}$, a wynik porównuje z~zaszumioną etykietą, analogicznie jak w~warstwie
+adaptacji do szumu. W~korekcji ,,wstecz'' (ang.\ \emph{backward correction}) koryguje się jedynie wartość straty
+odwrotnością macierzy $\bm{T}$. Obie metody wymagają oszacowania macierzy przejść.
 
 Inną odmianą dostosowania straty jest poprawianie samych etykiet w~trakcie uczenia. W~metodzie \emph{bootstrapping}
 Reeda i~in.~\cite{reed2015} celem uczenia jest ważona kombinacja etykiety ze zbioru danych i~bieżącego
-przewidywania modelu, dzięki czemu model, który jest pewny innej klasy, stopniowo ,,przekonuje'' sam siebie do
-zmiany etykiety. Metody z~tej grupy działają dobrze, gdy model szumu jest trafny. Większość z~nich przyjmuje
+przewidywania modelu. W momencie, gdy model konsekwentnie przypisuje obrazowi inną etykietę, może zostać ona uznana za poprawną. Większość z~nich przyjmuje
 jednak założenie szumu NAR, a~więc pomija zależność błędu od konkretnego obrazu.
 
 % =====================================================================================================
@@ -109,24 +104,22 @@ przydziela przykładom wagi, a~Co-teaching~\cite{han2018} uczy równolegle dwie 
 dla drugiej przykłady o~najmniejszej stracie. Metoda SELFIE (ang.\ \emph{SELectively reFurbIsh unclEan samples})~\cite{song2019selfie}, zaproponowana razem ze
 zbiorem ANIMAL"=10N, łączy selekcję przykładów o~małej stracie z~poprawianiem etykiet przykładów, dla których
 przewidywania modelu są stabilne w~kolejnych epokach. DivideMix~\cite{li2020dividemix} dzieli zbiór na część
-uznaną za czystą i~część zaszumioną, której etykiety odrzuca, a~następnie uczy sieć metodami uczenia
-częściowo nadzorowanego.
+uznaną za czystą i~część zaszumioną, której etykiety odrzuca.
 
-Metody selekcji są często stosowane w~badaniach nad szumem etykiet, ale należą do najbardziej złożonych: wymagają kilku sieci lub wielu etapów uczenia i~mają dodatkowe hiperparametry, na przykład
+Metody selekcji są często stosowane w~badaniach nad szumem etykiet, ale należą do najbardziej złożonych: wymagają kilku sieci lub wielu etapów uczenia i~dodatkowych hiperparametrów, na przykład
 szacowany odsetek błędnych etykiet~\cite{song2023}. Odrzucanie przykładów o~dużej stracie usuwa też część trudnych, lecz
-poprawnie opisanych obrazów, które są dla modelu najbardziej pouczające.
+poprawnie opisanych obrazów, które mogą być najbardziej przydatne.
 
 % =====================================================================================================
 \section{Modele heteroskedastyczne i~miejsce metody HET}
 \label{sec:miejsce-het}
 
 Modele heteroskedastyczne przyjmują odmienną perspektywę. Zamiast odrzucać lub poprawiać etykiety, traktują
-błędną etykietę jako przejaw niepewności aleatorycznej (podrozdział~\ref{sec:niepewnosc}) i~modelują tę
-niepewność wprost, osobno dla każdego obrazu. Kendall i~Gal~\cite{kendall2017} dodali do logitów szum normalny
+błędną etykietę jako przejaw niepewności aleatorycznej (podrozdział~\ref{sec:niepewnosc}) i~wprost ją modelują, osobno dla każdego obrazu. Kendall i~Gal~\cite{kendall2017} dodali do logitów szum normalny
 o~wariancji przewidywanej przez sieć. Collier i~in.\ zastosowali to podejście do uczenia z~zaszumionymi
 etykietami~\cite{collier2020}, a~następnie zastąpili niezależny szum każdej klasy szumem o~macierzy kowariancji
-zależnej od obrazu, co pozwala modelować korelacje między klasami~\cite{collier2021}. Wariant przeznaczony dla
-bardzo dużej liczby klas zaproponowano później pod nazwą HET"=XL~\cite{collier2023}.
+zależnej od obrazu, co pozwoliło modelować korelacje między klasami~\cite{collier2021}. Został również zaproponowany wariant dla
+bardzo dużej liczby HET"=XL~\cite{collier2023}.
 
 Przypisanie metody HET do jednej z~grup Songa i~in.\ nie jest jednoznaczne. W~niniejszej pracy przyjęto, że
 mieści się ona najbliżej odpornych architektur, ponieważ zmienia wyłącznie warstwę wyjściową sieci. Pod
@@ -142,7 +135,7 @@ z~metodami z~pozostałych grup.
 \label{sec:metody-podsumowanie}
 
 Przegląd pokazuje, że większość omówionych metod przyjmuje model szumu wspólny dla wszystkich obrazów albo
-nie korzysta z~żadnego modelu szumu. Tymczasem rzeczywiste błędy etykiet są zwykle typu NNAR: zależą od
-obrazu i~skupiają się w~parach lub grupach podobnych klas. Metoda HET należy do metod, które modelują taki
-szum bezpośrednio, bez dodatkowych sieci i~etapów uczenia, a~przy tym pozwala odczytać z~nauczonego modelu
+nie korzysta z~żadnego z modeli. Wiadomo jednak że rzeczywiste błędy etykiet są najczęście typu NNAR: zależą od
+obrazu i~skupiają się w~grupach podobnych klas. Metoda HET należy do metod, które modelują taki
+szum bezpośrednio, bez dodatkowych sieci i~etapów uczenia, a~przy tym pokazuje
 strukturę pomyłek. Z~tych powodów jej szczegółowy opis jest przedmiotem rozdziału~\ref{ch:het}.

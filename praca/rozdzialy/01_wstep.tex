@@ -2,21 +2,19 @@
 \label{ch:wstep}
 
 Rozdział przedstawia problem, którego dotyczy praca, czyli uczenie klasyfikatorów obrazów na danych
-zawierających błędne etykiety. Na tym tle sformułowano cel pracy, pytania badawcze i~zakres przeprowadzonych
+zawierających błędne etykiety. Na tej podstawie sformułowano cel pracy, pytania badawcze i~zakres przeprowadzonych
 eksperymentów. Rozdział kończy opis układu dalszej części pracy.
 
 \section{Problem błędnych etykiet w~danych}
 \label{sec:problem}
 
-Głębokie sieci neuronowe stały się podstawowym narzędziem klasyfikacji obrazów. Ich skuteczność opiera się
-na uczeniu nadzorowanym: model przetwarza tysiące lub miliony przykładów opisanych etykietami i~dopasowuje
-swoje parametry tak, aby przewidywać te etykiety jak najdokładniej. Podejście to zakłada, że etykiety
-w~zbiorze uczącym są poprawne. W~praktyce osoba ucząca model musi uwzględnić, że część tych etykiet będzie
-błędna.
+Głębokie sieci neuronowe stały się standardową metodą klasyfikacji obrazów. Ich skuteczność opiera się
+na uczeniu nadzorowanym: model przetwarza ogromne zbiory przykładów opisanych etykietami i~dopasowuje
+swoje parametry tak, aby przewidywane etykiety były najdokładniejsze. Podejście to jednak zakłada, że etykiety
+w~zbiorze uczącym są poprawne. W~praktyce osoba ucząca model musi uwzględnić, że część tych etykiet będzie błędna.
 
-Etykiety dużych zbiorów danych powstają zazwyczaj w~procesie, który z~natury jest omylny. Często nadają je
-osoby pracujące w~modelu zlecania drobnych zadań wielu wykonawcom przez internet (ang.\ \emph{crowdsourcing}),
-zwykle bez specjalistycznej wiedzy i~pod presją czasu. Inne etykiety tworzą automatycznie wcześniejsze modele
+Etykiety dużych zbiorów danych powstają zazwyczaj w~procesie, który jest omylny. Często nadają je
+osoby bez specjalistycznej wiedzy i~pod presją czasu. Inne etykiety tworzą automatycznie wcześniejsze modele nie mające stu procentowej skuteczności
 lub reguły oparte na metadanych, np.\ na tekście otaczającym obraz na stronie internetowej. Nawet eksperci
 nie zgadzają się ze sobą w~mniej oczywistych przypadkach~\cite{frenay2014, song2023}. Skala zjawiska zależy od zbioru i~bywa znaczna.
 W~zbiorze ANIMAL"=10N, zebranym z~internetu i~opisanym przez ludzi, około 8\% etykiet zbioru uczącego jest
@@ -24,8 +22,8 @@ błędnych~\cite{song2019selfie}. Ponowne opisanie przez ludzi zbioru CIFAR"=10 
 9,03\% błędów dla etykiet uzgodnionych głosowaniem większościowym do 40,21\% w~wariancie, w~którym wybierano
 najgorszą z~trzech odpowiedzi~\cite{wei2022}.
 
-Błędy etykiet nie są przy tym rozłożone losowo. Człowiek, który opisuje zdjęcie, rzadko pomyli kota
-z~ciężarówką, ale łatwo pomyli go z~rysiem, a~wilka z~kojotem. Pomyłki koncentrują się zatem w~parach lub
+Błędy te nie posiadają jednak losowej struktury. Człowiek, który opisuje zdjęcie, rzadko pomyli kota
+z~niedźwiedziem, ale łatwo pomyli go z~rysiem, a~wilka z~kojotem. Pomyłki koncentrują się zatem w~parach lub
 grupach podobnych klas i~częściej dotyczą zdjęć trudnych: nieostrych, ciemnych, przedstawiających zwierzę
 z~nietypowej perspektywy. Taki szum zależy jednocześnie od prawdziwej klasy i~od samego obrazu, co
 w~taksonomii Frénaya i~Verleysena odpowiada najtrudniejszej kategorii szumu, określanej jako NNAR (ang.\ \emph{noisy not at random})~\cite{frenay2014}.
@@ -33,12 +31,11 @@ w~taksonomii Frénaya i~Verleysena odpowiada najtrudniejszej kategorii szumu, ok
 Konsekwencje błędnych etykiet dla uczenia głębokich sieci są poważne. Sieci o~dużej pojemności potrafią
 dopasować się do dowolnych etykiet, nawet całkowicie losowych~\cite{zhang2017}. W~trakcie długiego uczenia
 ,,zapamiętują'' więc również błędne przykłady, co pogarsza ich działanie na nowych, poprawnie opisanych
-danych~\cite{arpit2017}. Standardowa funkcja straty, entropia krzyżowa, traktuje każdą etykietę jako pewną
-i~karze model za każdą rozbieżność z~nią z~jednakową siłą, niezależnie od tego, czy pomyłka jest
+danych~\cite{arpit2017}. Najczęściej wybierana funkcja straty, entropia krzyżowa, traktuje każdą etykietę jako pewną
+i~karze model za rozbieżność z~nią z~jednakową siłą, niezależnie od tego, czy pomyłka jest
 wiarygodna (kot opisany jako ryś), czy absurdalna (kot opisany jako ciężarówka).
 
-Badania nad uczeniem z~błędnymi etykietami zaowocowały wieloma metodami: od odpornych funkcji straty, przez
-korekcję straty z~użyciem macierzy przejść między klasami, po selekcję przykładów uznanych za
+Badania nad uczeniem z~błędnymi etykietami zaowocowały wieloma metodami takimi jak odporne funkcje straty, korekcje straty z~użyciem macierzy przejść między klasami czy selekcję przykładów uznanych za
 czyste~\cite{song2023}. Osobną grupę stanowią modele heteroskedastyczne, które nie próbują odrzucać błędnych
 przykładów, lecz wprost modelują niepewność etykiety zależną od obrazu. Collier i~in.~\cite{collier2021}
 zaproponowali warstwę wyjściową, która dodatkowo modeluje \emph{korelacje} między klasami, czyli uczy się,
@@ -94,8 +91,7 @@ Zakres pracy obejmuje:
 Wkład własny autora obejmuje całą praktyczną część pracy. Warstwę HET oraz metody odniesienia zaimplementowano
 od podstaw w~bibliotece PyTorch i~sprawdzono zestawem 42 testów jednostkowych, które porównują wyniki warstwy ze
 wzorami metody i~badają przypadki graniczne. Opracowano generator szumu etykiet w~trzech wariantach: w~parach
-klas, zależnego od obrazu (z~prawdopodobieństwem zamiany wyznaczanym przez pomocniczy model uczony na czystych
-etykietach) oraz symetrycznego. Przygotowano zbiór zdjęć z~fotopułapek (wspólny zbiór 17 klas, podział według
+klas, zależnego od obrazu (z~prawdopodobieństwem zamiany wyznaczanym przez pomocniczy model) oraz symetrycznego. Przygotowano zbiór zdjęć z~fotopułapek (wspólny zbiór 17 klas, podział według
 serii zdjęć) i~wykryto zamianę nazw dwóch klas w~opisie zbioru ANIMAL"=10N. Zaplanowano i~przeprowadzono
 162 przebiegi uczenia, a~następnie przeanalizowano dokładność, kalibrację i~wskazywanie błędnych etykiet oraz
 odczytano z~nauczonych modeli strukturę pomyłek.
@@ -103,17 +99,16 @@ odczytano z~nauczonych modeli strukturę pomyłek.
 Za najważniejszy wkład pracy uważa się sprawdzenie,
 w~warunkach znanej struktury szumu i~z~kontrolą negatywną, czy korelacje między klasami odpowiadają
 rzeczywiście mylonym parom i~czy dają korzyść ponad wariant HET"=diag, czego w~oryginalnym artykule nie badano
-w~małej skali. Sieci dla zbiorów MNIST i~ANIMAL"=10N uczono od losowej inicjalizacji wag; jedynie
-w~eksperymencie na zdjęciach z~fotopułapek, ze względu na niewielki rozmiar zbioru, zastosowano sieć wstępnie
+w~małej skali. Sieci dla zbiorów MNIST i~ANIMAL"=10N uczono od losowej inicjalizacji wag, a w~eksperymencie na zdjęciach z~fotopułapek, ze względu na niewielki rozmiar zbioru, zastosowano sieć wstępnie
 uczoną na zbiorze ImageNet.
 
 \section{Układ pracy}
 \label{sec:uklad}
 
-Rozdział~\ref{ch:podstawy} wprowadza podstawy teoretyczne: oznaczenia, rodzaje niepewności i~szumu etykiet, zapamiętywanie błędnych etykiet oraz narzędzia
+Rozdział~\ref{ch:podstawy} wprowadza podstawy teoretyczne: oznaczenia, rodzaje niepewności i~szumu, zapamiętywanie błędnych etykiet oraz wykorzystane narzędzia
 matematyczne. Rozdział~\ref{ch:metody} przedstawia przegląd metod
 uczenia z~błędnymi etykietami według podziału zaproponowanego przez Songa i~in.~\cite{song2023}
 i~umieszcza na tym tle modele heteroskedastyczne. Rozdział~\ref{ch:het} szczegółowo opisuje metodę HET,
 a~rozdział~\ref{ch:implementacja} -- jej implementację, sposób wprowadzania szumu i~weryfikację kodu. Rozdział~\ref{ch:eksperymenty} zawiera metodykę i~wyniki eksperymentów, rozdział~\ref{ch:dyskusja}
 porównuje je z~oryginalnym artykułem i~omawia ograniczenia pracy, a~rozdział~\ref{ch:podsumowanie}
-podsumowuje pracę i~wskazuje kierunki dalszych badań.
+podsumowuje pracę i~wskazuje dalsze kierunki badań.

@@ -2,7 +2,7 @@
 \label{ch:podsumowanie}
 
 Celem pracy była implementacja heteroskedastycznej warstwy wyjściowej HET i~sprawdzenie, czy sieć, która
-uczy się, gdzie w~danych występują pomyłki etykiet, klasyfikuje obrazy lepiej niż sieć standardowa. Cel ten
+uczy się, gdzie w~danych występują pomyłki etykiet, poradzi sobie z klasyfikacją obrazów lepiej niż sieć standardowa. Cel ten
 zrealizowano. Warstwę HET zaimplementowano od podstaw w~bibliotece PyTorch i~sprawdzono 42 testami
 jednostkowymi. Przeprowadzono eksperyment kontrolowany na zbiorze MNIST z~trzema rodzajami szumu,
 eksperyment na zbiorze ANIMAL"=10N z~rzeczywistym szumem ludzkim oraz eksperyment na zdjęciach
@@ -44,19 +44,14 @@ Odpowiedzi na pytania badawcze z~podrozdziału~\ref{sec:cel} są następujące.
 \end{enumerate}
 
 Najważniejszym wnioskiem pracy jest to, że w~małej skali metoda HET działa zgodnie z~założeniami i~daje
-wgląd w~strukturę błędów w~danych, ale jej przewaga w~dokładności jest umiarkowana i~ogranicza się do
+wgląd w~strukturę błędów w~danych, ale jej przewaga w~dokładności jest niewielka i~ogranicza się do
 wysokiego poziomu szumu, najsilniej w~ostatniej epoce uczenia na zbiorze MNIST. Praca jest zgodna z~oryginalnym artykułem co do
-niewielkiej skali wkładu korelacji (poza scenariuszem z~45\% szumu) oraz, jakościowo, co do tego, że wkład ten ujawnia
-się dopiero w~ostatniej epoce, ale przy trzech powtórzeniach nie pozwala go potwierdzić w~stanie najlepszym według walidacji.
+niewielkiej skali wkładu korelacji (poza scenariuszem z~45\% szumu) oraz, jakościowo, co do tego, że wkład ten można zauważyć dopiero w~ostatniej epoce, ale przy trzech powtórzeniach nie pozwala go potwierdzić w~stanie najlepszym według walidacji.
 
 Wyniki wskazują kilka kierunków dalszych badań. Pierwszym jest dobór temperatury na zbiorze walidacyjnym
 lub jej uczenie, jak w~wariancie HET"=XL~\cite{collier2023}, ponieważ temperatura najsilniej wpływała na
 zapamiętywanie szumu. Drugim są zbiory z~większą liczbą klas
-i~bardziej złożoną strukturą pomyłek, takie jak CIFAR"=100N~\cite{wei2022}, w~których przewaga korelacji może być większa. Trzecim jest połączenie metody HET z~selekcją próbek: wskazania błędnych etykiet
-mogłyby posłużyć do oczyszczenia zbioru uczącego. W~zastosowaniu do zdjęć z~fotopułapek warto powtórzyć
-eksperyment na pełnym zbiorze oraz z~większym modelem wstępnie uczonym. Metoda nie
-jest przy tym związana z~obrazami i~może być zastosowana na przykład w~klasyfikacji ruchu sieciowego,
-w~której etykiety pochodzące z~automatycznych reguł mogą zawierać błędy.
+i~bardziej złożoną strukturą pomyłek, takie jak CIFAR"=100N~\cite{wei2022}, w~których przewaga korelacji może być większa.
 
 % SZKIC -- autor musi dostosować zakres użycia AI do stanu faktycznego
 \noindent
@@ -64,4 +59,4 @@ w~której etykiety pochodzące z~automatycznych reguł mogą zawierać błędy.
 Anthropic. Narzędzie pomagało w~pisaniu i~testowaniu kodu (implementacja metod, skrypty uruchamiające
 eksperymenty, analiza wyników i~przygotowanie rysunków), w~redakcji i~korekcie językowej tekstu oraz
 w~sprawdzaniu danych bibliograficznych w~źródłach pierwotnych. Wszystkie treści przygotowane z~pomocą
-narzędzia autor sprawdził i~ponosi za nie pełną odpowiedzialność.
+narzędzia zostały sprawdzone, a~autor ponosi za nie pełną odpowiedzialność.

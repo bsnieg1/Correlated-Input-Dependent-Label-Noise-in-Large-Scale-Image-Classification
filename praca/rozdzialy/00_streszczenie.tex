@@ -1,25 +1,24 @@
 \chapter*{Streszczenie}
 \thispagestyle{plain}
 
-Etykiety dużych zbiorów obrazów zawierają błędy, które nie są losowe: dotyczą zwykle podobnych klas
-i~trudnych zdjęć. W~pracy zaimplementowano heteroskedastyczną warstwę wyjściową HET, zaproponowaną przez
-Colliera i~in.\ (2021), która modeluje szum etykiet jako zaburzenie ocen klas o~rozkładzie normalnym
-z~macierzą kowariancji zależną od obrazu, i~sprawdzono jej działanie w~małej skali. Metodę porównano
-z~entropią krzyżową, wygładzaniem etykiet i~wariantem bez korelacji między klasami na zbiorze MNIST ze
-sztucznym szumem o~znanej strukturze, na zbiorze ANIMAL"=10N z~rzeczywistym szumem ludzkim oraz na
-zdjęciach z~fotopułapek opisanych przez model automatyczny i~poprawionych przez ekspertów.
+Etykiety dużych zbiorów obrazów zawierają błędy, które nie są losowe: dotyczą one podobnych klas
+i~zdjęć wykonanych w trudnych warunkach. W~pracy zaimplementowano heteroskedastyczną warstwę wyjściową HET, zaproponowaną przez
+Colliera i~in.\ (2021), która skupia się na modelowaniu szumu etykiet jako zaburzenia ocen klas o~rozkładzie normalnym
+z~macierzą kowariancji zależną od obrazu. Metodę porównano
+z~entropią krzyżową, wygładzaniem etykiet i~jej wariantem bez korelacji między klasami na zbiorze MNIST ze
+sztucznym szumem o~znanej strukturze, na zbiorze ANIMAL"=10N ze sztucznym i z~rzeczywistym szumem ludzkim oraz na
+zdjęciach z~fotopułapek opisanych przez model automatyczny i~poprawionych przez ekspertów w tej dziedzinie.
 
-Metoda HET samodzielnie odnajduje pary mylonych klas i~nie wskazuje ich przy szumie symetrycznym. Przy
+Metoda HET odnajduje pary mylonych klas nie wskazując ich przy szumie symetrycznym. Przy
 wysokim poziomie szumu poprawia dokładność względem entropii krzyżowej na zbiorze MNIST (z~45\% zamian
 w~parach klas o~10,5 punktu procentowego), ale w~stanie najlepszym według walidacji nie przewyższa istotnie
 wygładzania etykiet, a~na zbiorze ANIMAL"=10N z~dodatkowym szumem spośród metod heteroskedastycznych istotnie
-lepszy od entropii krzyżowej był tylko wariant HET bez korelacji. Przewaga nad samą regularyzacją ujawnia się na zbiorze MNIST z~szumem
+lepszy od entropii krzyżowej był tylko jej wariant bez korelacji. Przewaga nad samą regularyzacją ujawnia się na zbiorze MNIST z~szumem
 w~parach w~ostatniej epoce uczenia, głównie dla pełnej metody HET, która najsłabiej zapamiętuje błędne
 etykiety, oraz przy wskazywaniu błędnych etykiet. Wkład samych korelacji w~dokładność jest praktycznie istotny tylko
 w~ostatniej epoce na zbiorze MNIST (0,5--3,2 punktu procentowego); w~stanie najlepszym według walidacji
-i~na zbiorze ANIMAL"=10N korelacje praktycznie nie poprawiły dokładności. W~oryginalnym artykule ich wkład
-wyniósł 0,6 punktu procentowego (zmniejszenie błędu o~około 3\%) i~był istotny statystycznie; efektu
-o~podobnej względnej wielkości nie da się wiarygodnie wykryć przy trzech powtórzeniach. Na zdjęciach
+i~na zbiorze ANIMAL"=10N korelacje praktycznie nie wpłynęły na poprawę dokładności. W~oryginalnym artykule ich wkład
+wyniósł 0,6 punktu procentowego (zmniejszenie błędu o~około 3\%) i~był istotny statystycznie. Na zdjęciach
 z~fotopułapek różnice między metodami były niewielkie. Przewidywanie oparte wyłącznie na średnich ocenach
 klas, bez losowania szumu, jest znacznie lepiej skalibrowane niż średnia z~losowań, gdy szum ma wyraźną
 strukturę par klas.

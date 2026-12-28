@@ -1,7 +1,7 @@
 \chapter{Metoda HET}
 \label{ch:het}
 
-Rozdział przedstawia szczegółowo heteroskedastyczną warstwę wyjściową zaproponowaną przez Colliera
+Rozdział przedstawia w sposób szczegółowy heteroskedastyczną warstwę wyjściową zaproponowaną przez Colliera
 i~in.~\cite{collier2021}. Najpierw opisano model probabilistyczny, z~którego wynika funkcja straty, oraz
 uproszczoną postać macierzy kowariancji, dzięki której metoda jest wykonalna obliczeniowo. Następnie omówiono
 szacowanie prawdopodobieństw metodą Monte Carlo, rolę temperatury i~koszt obliczeniowy. Na końcu, przed
@@ -20,15 +20,15 @@ Punktem wyjścia jest interpretacja funkcji softmax jako modelu z~ukrytym szumem
   \label{eq:latent}
 \end{equation}
 gdzie $g_1, \dots, g_K$ są niezależnymi zmiennymi losowymi o~standardowym rozkładzie Gumbela. Wówczas
-prawdopodobieństwo wyboru klasy $k$ wynosi dokładnie $\softmax(\bm{z})_k$; wynik ten jest znany z~ekonometrii
-jako wielomianowy model logitowy~\cite{mcfadden1974}. Z~tej perspektywy standardowa sieć zakłada, że szum
+prawdopodobieństwo przypisania klasy $k$ wynosi $\softmax(\bm{z})_k$; wynik ten jest znany
+jako wielomianowy model logitowy~\cite{mcfadden1974}. Z~tej perspektywy sieć zakłada, że szum
 zaburzający oceny klas jest \emph{taki sam dla każdego obrazu} i~\emph{niezależny między klasami}. Oba
-założenia są sprzeczne z~charakterem rzeczywistych błędów etykiet opisanym
+założenia są sprzeczne z~charakterem rzeczywistych błędów etykiet poruszonym
 w~podrozdziale~\ref{sec:problem}.
 
 Metoda HET zachowuje ten model, ale zastępuje zaburzenie Gumbela zaburzeniem normalnym o~kowariancji zależnej
-od obrazu (z~zastrzeżeniem omówionym niżej). Etykieta $\ynoisy$ obrazu $\bm{x}$ nadal
-powstaje jako wybór klasy o~największej ,,użyteczności'' $u_k$, przy czym wektor użyteczności jest sumą
+od obrazu. Etykieta $\ynoisy$ obrazu $\bm{x}$ nadal
+jest równa klasie o~największej użyteczności $u_k$, przy czym wektor użyteczności jest sumą
 deterministycznej oceny i~losowego zaburzenia:
 \begin{equation}
   \bm{u} = \bm{\mu}(\bm{x}) + \bm{\varepsilon}, \qquad
@@ -39,17 +39,17 @@ deterministycznej oceny i~losowego zaburzenia:
 Wariancje na przekątnej macierzy $\bm{\Sigma}(\bm{x})$ określają, jak niepewna jest ocena każdej klasy, a~kowariancje poza
 przekątną opisują, które oceny zmieniają się wspólnie.
 
-Wektor średnich $\bm{\mu}(\bm{x})$ i~macierz $\bm{\Sigma}(\bm{x})$ oblicza warstwa wyjściowa z~wektora cech
+Wektor średnich $\bm{\mu}(\bm{x})$ i~macierz $\bm{\Sigma}(\bm{x})$ obliczają wyjściową warstwę z~wektora cech
 $\bm{h}$ (rozdział~\ref{ch:podstawy}). Prawdopodobieństwo etykiety $k$ jest prawdopodobieństwem, że to
 właśnie jej użyteczność okaże się największa. Wyrażenie to nie ma postaci analitycznej, dlatego zastępuje się
-nieciągłą funkcję $\argmax$ funkcją softmax z~temperaturą $\tau$:
+nieciągłą funkcję $\argmax$ funkcją softmax wraz z~temperaturą $\tau$:
 \begin{equation}
   p(\ynoisy = k \mid \bm{x})
   = \E_{\bm{u}}\bigl[\,[\argmax_j u_j = k]\,\bigr]
   \approx \E_{\bm{u}}\bigl[\softmax(\bm{u}/\tau)_k\bigr] ,
   \label{eq:het-prob}
 \end{equation}
-gdzie $[\cdot]$ oznacza funkcję wskaźnikową, równą 1, gdy warunek jest spełniony, i~0 w~przeciwnym razie.
+gdzie $[\cdot]$ oznacza funkcję wskaźnikową, równą 1, gdy warunek jest spełniony lub 0 w przeciwnym wypadku.
 
 Przy $\tau \to 0$ funkcja softmax dąży do wskazania klasy o~największej wartości, a~przybliżenie staje się
 dokładne. Ma ono przy tym ścisłą interpretację: na podstawie własności rozkładu Gumbela
@@ -63,7 +63,7 @@ Parametry sieci wyznacza się przez minimalizację ujemnej log-wiarygodności za
   \ell_{\mathrm{HET}}(\bm{x}, \ynoisy) = -\log p(\ynoisy \mid \bm{x}),
   \label{eq:het-loss}
 \end{equation}
-a~więc dokładnie tak, jak w~przypadku entropii krzyżowej. Funkcja straty HET sprowadza się do entropii
+a~więc tak, jak przy entropii krzyżowej. Funkcja straty HET sprowadza się do entropii
 krzyżowej w~granicy $\bm{\Sigma}(\bm{x}) \to \bm{0}$ przy $\tau = 1$, ponieważ prawa strona
 wzoru~\eqref{eq:het-prob} przechodzi wtedy w~$\softmax(\bm{\mu})$.
 
@@ -71,7 +71,7 @@ Mechanizm działania metody można wyjaśnić na przykładzie zdjęcia kota opis
 obrazu warstwa wyjściowa przewiduje dużą wariancję różnicy ocen klas ,,kot'' i~,,ryś'', to w~znacznej części
 losowań ocena rysia przewyższa ocenę kota, mimo że średnia $\mu_{\text{kot}}$ jest większa. Prawdopodobieństwo
 etykiety ,,ryś'' nie jest wtedy bliskie zera, strata jest umiarkowana, a~gradient przesuwający średnią
-$\bm{\mu}$ w~stronę błędnej etykiety jest słabszy niż w~zwykłej sieci. Dla absurdalnej etykiety, na przykład
+$\bm{\mu}$ w~stronę błędnej etykiety jest słabszy niż w~zwykłej sieci. Dla niespotykanej etykiety, na przykład
 ,,ciężarówka'', model nie ma powodu przewidywać dużej niepewności, więc kara pozostaje pełna. Duża wariancja
 ma przy tym swój koszt: obniża prawdopodobieństwo poprawnej etykiety także dla przykładów opisanych dobrze.
 Model przypisuje więc dużą wariancję tylko tym obrazom, dla których etykiety w~danych rzeczywiście
@@ -132,8 +132,8 @@ o~standardowym rozkładzie normalnym i~obliczyć
 \end{equation}
 gdzie $\odot$ oznacza mnożenie element po elemencie. Jest to zastosowanie reparametryzacji
 z~podrozdziału~\ref{sec:matematyka}: losowość pochodzi wyłącznie ze zmiennych $\bm{\varepsilon}$, więc
-gradient straty względem $\bm{\mu}$, $\bm{V}$ i~$\bm{d}$ można obliczyć zwykłą propagacją wsteczną.
-Prawdopodobieństwo etykiety szacuje się jako średnią
+gradient straty względem $\bm{\mu}$, $\bm{V}$ i~$\bm{d}$ można obliczyć propagacją wsteczną.
+Prawdopodobieństwo etykiety można oszacować jako średnią
 \begin{equation}
   \hat{p}(\ynoisy = k \mid \bm{x}) = \frac{1}{S} \sum_{s=1}^{S} \softmax(\bm{u}_s / \tau)_k ,
   \label{eq:het-mc}
@@ -141,26 +141,22 @@ Prawdopodobieństwo etykiety szacuje się jako średnią
 a~jej logarytm, potrzebny w~funkcji straty, oblicza się w~postaci stabilnej ze wzoru~\eqref{eq:log-mean-softmax}.
 Collier i~in.~\cite{collier2021} stosowali tę samą liczbę losowań podczas uczenia
 i~oceny: 1000 w~większości eksperymentów i~10\,000 na zbiorze ImageNet ILSVRC"=2012. W~pracy przyjęto $S = 1000$
-zarówno podczas uczenia, jak i~podczas oceny modelu.
+dla uczenia, jak i~oceny modelu.
 
 Nauczony model daje dwa naturalne sposoby przewidywania. Średnia~\eqref{eq:het-mc} jest oszacowaniem rozkładu
-\emph{zaszumionych} etykiet: odpowiada na pytanie, jaką etykietę nadałby obrazowi człowiek. Funkcja
-$\softmax(\bm{\mu}/\tau)$ pomija składnik normalny zależny od obrazu (pozostaje jednakowy szum Gumbela
-o~skali $\tau$) i~może być traktowana jako przewidywanie ,,czyste''. Oba tryby zwykle
+\emph{zaszumionych} etykiet. Funkcja
+$\softmax(\bm{\mu}/\tau)$ pomija składnik normalny zależny od obrazu i~może być traktowana jako przewidywanie bez szumu zależnego od obrazu. Oba tryby zwykle
 wskazują tę samą klasę, ale mogą się istotnie różnić kalibracją, co zbadano w~rozdziale~\ref{ch:eksperymenty}.
 
 % =====================================================================================================
 \section{Rola temperatury}
 \label{sec:het-temperatura}
 
-Temperatura $\tau$ steruje jakością przybliżenia~\eqref{eq:het-prob}. Niska temperatura zbliża model do
-generatywnego opisu~\eqref{eq:het-generative}, ale funkcja softmax staje się wtedy prawie nieciągła,
-a~oszacowania gradientu mają dużą wariancję. Wysoka temperatura wygładza rozkład i~stabilizuje uczenie kosztem
-wierności modelowi. Collier i~in.~\cite{collier2021} traktują temperaturę jako hiperparametr dobierany na
-zbiorze walidacyjnym, a~w~wariancie HET"=XL zaproponowano jej uczenie razem z~pozostałymi
-parametrami~\cite{collier2023}; tę drugą możliwość sprawdzono jednak tylko w~dużej skali. Zmianę $\tau$ sieć
-mogłaby częściowo skompensować przeskalowaniem wag, ale nie w~pełni, ponieważ funkcja softplus nie jest
-jednorodna. W~pracy przyjęto $\tau = 1$, a~wpływ wartości $\tau \in \{0{,}5;\ 1;\ 2\}$ zbadano
+Temperatura $\tau$ steruje jakością przybliżenia~\eqref{eq:het-prob}. Im niższą posiada wartość tym model bardziej zbliża się do
+generatywnego opisu~\eqref{eq:het-generative}, przy czym funkcja softmax staje się prawie nieciągła,
+a~oszacowania gradientu wiąże się z dużą wariancję. Wysoka temperatura powoduje, że ten rozkład staje się gładszy i~stabilizuje uczenie kosztem
+wierności modelowi. W pracy Collier i~in.~\cite{collier2021} temperatura traktowana jest jako hiperparametr dobierany na
+zbiorze walidacyjnym. W~pracy przyjęto $\tau = 1$, a~wpływ wartości $\tau \in \{0{,}5;\ 1;\ 2\}$ zbadano
 w~podrozdziale~\ref{sec:ablacja}.
 
 % =====================================================================================================
@@ -169,10 +165,9 @@ w~podrozdziale~\ref{sec:ablacja}.
 
 Warstwa HET zawiera trzy warstwy liniowe o~łącznie $(D+1)\,K\,(R+2)$ parametrach, podczas gdy zwykła warstwa
 wyjściowa ma ich $(D+1)\,K$. Dla sieci ResNet"=18 ($D = 512$), dziesięciu klas i~$R = 5$ warstwa HET ma
-35\,910 parametrów, czyli o~30\,780 więcej niż warstwa liniowa. Stanowi to około 0,3\% liczby parametrów całej
-sieci. Liczba parametrów rośnie liniowo z~liczbą klas, ale ze współczynnikiem $D(R+2)$, dlatego przy tysiącach
+35\,910 parametrów, czyli o~30\,780 więcej niż warstwa liniowa. Stanowi to około 0,3\% liczby parametrów sieci. Liczba parametrów rośnie liniowo z~liczbą klas, ale ze współczynnikiem $D(R+2)$, dlatego przy tysiącach
 klas warstwa wyjściowa staje się największą częścią modelu. Ten problem rozwiązuje wariant
-HET"=XL~\cite{collier2023}, nieużywany w~niniejszej pracy. Koszt obliczeń wynika głównie z~losowania $S \times K$ użyteczności dla każdego obrazu; jest on pomijalny
+HET"=XL~\cite{collier2023}, nieużywany w~tej pracy. Koszt obliczeń wynika głównie z~losowania $S \times K$ użyteczności dla każdego obrazu; jest on pomijalny
 wobec kosztu sieci ResNet"=18, ale zauważalny w~małej sieci dla zbioru MNIST (podrozdział~\ref{sec:ablacja}).
 
 % =====================================================================================================
