@@ -32,7 +32,7 @@ i~logarytmów prawdopodobieństw.
 \label{sec:impl-warstwa}
 
 Model składa się z~ekstraktora cech i~wymiennej warstwy wyjściowej, zgodnie z~podziałem
-opisanym w~rozdziale~\ref{ch:podstawy}. Warstwy wyjściowe zwracają logarytmy prawdopodobieństw
+opisanym w~rozdziale~\ref{ch:het}. Warstwy wyjściowe zwracają logarytmy prawdopodobieństw
 $\log p(y \mid \bm{x})$, a~nie logity, dzięki czemu wszystkie metody korzystają z~tej samej funkcji straty:
 ujemnego logarytmu prawdopodobieństwa etykiety (\texttt{F.nll\_loss}), w~metodzie LS uzupełnionego o~składnik
 wygładzający. Zaimplementowano trzy warstwy wyjściowe:
@@ -42,7 +42,7 @@ wygładzający. Zaimplementowano trzy warstwy wyjściowe:
   \item \texttt{HETDiag} -- warstwa HET z~$R = 0$, czyli wariant HET"=diag.
 \end{itemize}
 Wygładzanie etykiet zrealizowano w~funkcji straty jako
-$(1-\alpha)\,\ell_{\mathrm{CE}} - \alpha \cdot \frac{1}{K}\sum_k \log p(k \mid \bm{x})$, co jest równoważne
+$-(1-\alpha)\log p(y \mid \bm{x}) - \alpha \cdot \frac{1}{K}\sum_k \log p(k \mid \bm{x})$, co jest równoważne
 wzorowi~\eqref{eq:ls}; zgodność z~wbudowaną implementacją biblioteki PyTorch sprawdzono osobnym
 testem.
 

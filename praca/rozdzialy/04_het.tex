@@ -19,7 +19,7 @@ Punktem wyjścia jest interpretacja funkcji softmax jako modelu z~ukrytym szumem
   u_k = z_k + g_k, \qquad \ynoisy = \argmax_{k} u_k ,
   \label{eq:latent}
 \end{equation}
-gdzie $g_1, \dots, g_K$ są niezależnymi zmiennymi losowymi o~standardowym rozkładzie Gumbela. Wówczas
+gdzie $z_k$ jest oceną (logitem) klasy $k$ zwracaną przez warstwę liniową zwykłej sieci, a~$g_1, \dots, g_K$ są niezależnymi zmiennymi losowymi o~standardowym rozkładzie Gumbela. Wówczas
 prawdopodobieństwo przypisania klasy $k$ wynosi $\softmax(\bm{z})_k$; wynik ten jest znany
 jako wielomianowy model logitowy~\cite{mcfadden1974}. Z~tej perspektywy sieć zakłada, że szum
 zaburzający oceny klas jest \emph{taki sam dla każdego obrazu} i~\emph{niezależny między klasami}. Oba
@@ -39,8 +39,8 @@ deterministycznej oceny i~losowego zaburzenia:
 Wariancje na przekątnej macierzy $\bm{\Sigma}(\bm{x})$ określają, jak niepewna jest ocena każdej klasy, a~kowariancje poza
 przekątną opisują, które oceny zmieniają się wspólnie.
 
-Wektor średnich $\bm{\mu}(\bm{x})$ i~macierz $\bm{\Sigma}(\bm{x})$ obliczają wyjściową warstwę z~wektora cech
-$\bm{h}$ (rozdział~\ref{ch:podstawy}). Prawdopodobieństwo etykiety $k$ jest prawdopodobieństwem, że to
+Wektor średnich $\bm{\mu}(\bm{x})$ i~macierz $\bm{\Sigma}(\bm{x})$ oblicza warstwa wyjściowa z~wektora cech
+$\bm{h} \in \R^D$, który zwraca pozostała część sieci, czyli ekstraktor cech. Prawdopodobieństwo etykiety $k$ jest prawdopodobieństwem, że to
 właśnie jej użyteczność okaże się największa. Wyrażenie to nie ma postaci analitycznej, dlatego zastępuje się
 nieciągłą funkcję $\argmax$ funkcją softmax wraz z~temperaturą $\tau$:
 \begin{equation}
@@ -106,7 +106,8 @@ Wszystkie trzy wielkości są liniowymi funkcjami wektora cech $\bm{h} \in \R^D$
   \bm{d} = \operatorname{softplus}(\bm{W}_{d}\bm{h} + \bm{b}_{d}) + \delta ,
   \label{eq:het-params}
 \end{equation}
-gdzie $\operatorname{softplus}(a) = \log(1 + e^a)$ zapewnia dodatniość, a~stała $\delta = 10^{-3}$ chroni
+gdzie $\bm{W}_{\bullet}$ i~$\bm{b}_{\bullet}$ są wagami i~przesunięciami trzech warstw liniowych, $\mathrm{vec}$ oznacza
+ułożenie macierzy w~wektor, $\operatorname{softplus}(a) = \log(1 + e^a)$ zapewnia dodatniość, a~stała $\delta = 10^{-3}$ chroni
 przed zerową wariancją. Funkcję softplus i~stałą $\delta$ przyjęto za implementacją referencyjną
 edward2~\cite{tran2019}; w~opisie algorytmu w~artykule $\bm{d}(\bm{x})$ jest funkcją afiniczną
 cech~\cite{collier2021}. Szczególnym przypadkiem jest $R = 0$, w~którym macierz $\bm{V}$ znika, a~kowariancja
@@ -138,7 +139,14 @@ Prawdopodobieństwo etykiety można oszacować jako średnią
   \hat{p}(\ynoisy = k \mid \bm{x}) = \frac{1}{S} \sum_{s=1}^{S} \softmax(\bm{u}_s / \tau)_k ,
   \label{eq:het-mc}
 \end{equation}
-a~jej logarytm, potrzebny w~funkcji straty, oblicza się w~postaci stabilnej ze wzoru~\eqref{eq:log-mean-softmax}.
+a~jej logarytm, potrzebny w~funkcji straty, oblicza się w~postaci stabilnej:
+\begin{equation}
+  \log \hat{p}(\ynoisy = k \mid \bm{x})
+  = \logsumexp_{s}\bigl(\log \softmax(\bm{u}_s / \tau)_k\bigr) - \log S ,
+  \label{eq:log-mean-softmax}
+\end{equation}
+gdzie $\logsumexp$ oznacza logarytm sumy wykładników, obliczany po odjęciu największego składnika, co zapobiega
+przepełnieniu i~zaokrąglaniu małych prawdopodobieństw do zera.
 Collier i~in.~\cite{collier2021} stosowali tę samą liczbę losowań podczas uczenia
 i~oceny: 1000 w~większości eksperymentów i~10\,000 na zbiorze ImageNet ILSVRC"=2012. W~pracy przyjęto $S = 1000$
 dla uczenia, jak i~oceny modelu.

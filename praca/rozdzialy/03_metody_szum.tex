@@ -45,7 +45,7 @@ Do tej grupy zaliczane są również metody modyfikujące cel uczenia. Wygładza
   \ell_{\mathrm{LS}}(\bm{z}, y) = -\sum_{k=1}^{K} q_k \log \softmax(\bm{z})_k ,
   \label{eq:ls}
 \end{equation}
-gdzie $\bm{e}_y$ jest wektorem z~jedynką na pozycji $y$, a~$\alpha \in [0, 1)$ siłą wygładzania (w~pracy
+gdzie $\bm{z}$ jest wektorem logitów, $\bm{e}_y$ -- wektorem z~jedynką na pozycji $y$, a~$\alpha \in [0, 1)$ siłą wygładzania (w~pracy
 $\alpha = 0{,}1$). Osłabia to nagrody za pełną zgodność z~etykietą i~zwykle wpływa na poprawę kalibracji
 przewidywań~\cite{muller2019}. Lukasik
 i~in.~\cite{lukasik2020} zauważyli, że ma ono działanie podobne do korekcji straty i~poprawia odporność na

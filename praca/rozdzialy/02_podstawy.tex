@@ -1,33 +1,11 @@
-\chapter{Podstawy teoretyczne}
+\chapter{Wymagane zagadnienia teoretyczne}
 \label{ch:podstawy}
 
 Rozdział wprowadza pojęcia, na których opiera się dalsza część pracy. Zakłada się przy tym znajomość budowy
-i~uczenia sieci splotowych~\cite{goodfellow2016}. Kolejne podrozdziały
+i~uczenia sieci splotowych, funkcji softmax i~entropii krzyżowej~\cite{goodfellow2016}. Kolejne podrozdziały
 omawiają rodzaje niepewności w~modelach (\ref{sec:niepewnosc}), rodzaje szumu (\ref{sec:szum}) oraz
 zjawisko zapamiętywania błędnych etykiet przez sieci (\ref{sec:zapamietywanie}). W dalszej części przedstawiono
 narzędzia matematyczne potrzebne do opisu metody HET w~rozdziale~\ref{ch:het} (podrozdział~\ref{sec:matematyka}).
-
-W~zadaniu klasyfikacji obrazowi $\bm{x}$ należy przypisać jedną z~$K$ klas, a~zbiór uczący
-$\mathcal{D} = \{(\bm{x}_n, y_n)\}_{n=1}^{N}$ zawiera obrazy wraz z~etykietami. Sieć klasyfikująca składa się
-z~ekstraktora cech, który przekształca obraz w~wektor cech
-$\bm{h} \in \R^D$, oraz z~warstwy wyjściowej. W~standardowej sieci warstwa wyjściowa jest
-liniowa i~zwraca wektor nieznormalizowanych ocen klas, tzw.\ logitów, $\bm{z} = \bm{W}\bm{h} + \bm{b} \in \R^K$,
-które funkcja softmax zamienia na rozkład prawdopodobieństwa:
-\begin{equation}
-  p(y = k \mid \bm{x}) = \softmax(\bm{z})_k = \frac{\exp(z_k)}{\sum_{j=1}^{K} \exp(z_j)} .
-  \label{eq:softmax}
-\end{equation}
-Sieć uczy się przez minimalizację średniej po zbiorze uczącym entropii krzyżowej
-(CE), czyli ujemnego logarytmu prawdopodobieństwa etykiety:
-\begin{equation}
-  \ell_{\mathrm{CE}}(\bm{z}, y) = -\log \softmax(\bm{z})_y .
-  \label{eq:ce}
-\end{equation}
-Jest to równoważne maksymalizacji wiarygodności etykiet zbioru uczącego. Jeśli etykiety są zaszumione,
-model uczony entropią krzyżową dopasowuje zatem rozkład \emph{zaszumionych} etykiet $p(\ynoisy \mid \bm{x})$,
-a~nie rozkład prawdziwych klas. Metoda HET (rozdział~\ref{ch:het}) zastępuje wyłącznie warstwę wyjściową,
-pozostawiając ekstraktor cech bez zmian, dzięki czemu można ją porównywać ze standardową siecią przy
-identycznej architekturze pozostałej części modelu.
 
 % =====================================================================================================
 \section{Rodzaje niepewności w~modelach}
@@ -63,7 +41,8 @@ własnej pewności. Model można uznać za poprawnie skalibrowany, jeśli spośr
 pewność $p$, poprawnie sklasyfikował ułamek równy $p$. Guo i~in.~\cite{guo2017} pokazali, że nowoczesne
 głębokie sieci zwykle zawyżają pewność swoich przewidywań. Do pomiaru kalibracji stosuje się oczekiwany błąd
 kalibracji (ECE). Przykłady zbioru testowego dzieli się według
-pewności modelu $c_n = \max_k p(y = k \mid \bm{x}_n)$ na $M$ przedziałów $B_1, \dots, B_M$ o~równej
+pewności modelu $c_n = \max_k p(y = k \mid \bm{x}_n)$, gdzie $\bm{x}_n$ jest $n$"=tym obrazem testowym, a~maksimum
+obejmuje wszystkie $K$ klas, na $M$ przedziałów $B_1, \dots, B_M$ o~równej
 szerokości (w~pracy $M = 15$) i~oblicza
 \begin{equation}
   \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N_{\mathrm{test}}} \,\bigl| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \bigr| ,
@@ -86,7 +65,7 @@ w~rzeczywistych zbiorach danych.
 
 \subsection{Model szumu}
 
-Niech $y$ oznacza prawdziwą klasę obrazu $\bm{x}$, a~$\ynoisy$ etykietę zapisaną w~zbiorze danych.
+Niech $y$ oznacza prawdziwą klasę obrazu $\bm{x}$, jedną z~$K$ klas, a~$\ynoisy$ etykietę zapisaną w~zbiorze danych.
 Szum etykiet opisuje rozkład warunkowy $p(\ynoisy \mid y, \bm{x})$. Frénay i~Verleysen~\cite{frenay2014}
 wyróżniają trzy rodzaje szumu w~zależności od tego, od czego zależy prawdopodobieństwo błędu:
 \begin{itemize}
@@ -143,19 +122,19 @@ i~w~ostatniej epoce~\cite{song2023}, a~gdy wiadomo, które etykiety są błędne
 których model przewiduje błędną etykietę (rozdział~\ref{ch:eksperymenty}).
 
 % =====================================================================================================
-\section{Potrzebne narzędzia matematyczne}
+\section{Wykorzystane narzędzia matematyczne}
 \label{sec:matematyka}
 
 Metoda HET łączy kilka narzędzi rachunku prawdopodobieństwa i~obliczeń numerycznych. Podrozdział przedstawia
 je w~kolejności, w~jakiej pojawiają się w~opisie metody: wielowymiarowy rozkład normalny, przybliżanie
-wartości oczekiwanych metodą Monte Carlo, reparametryzację i~stabilne obliczanie logarytmów. Ostatnia część
+wartości oczekiwanych metodą Monte Carlo i~reparametryzację. Ostatnia część
 opisuje miarę jakości wskazywania błędnych etykiet.
 
 \subsection{Wielowymiarowy rozkład normalny}
 
 Wektor losowy $\bm{u} \in \R^K$ o~wielowymiarowym rozkładzie normalnym $\N(\bm{\mu}, \bm{\Sigma})$
 jest opisany wektorem średnich $\bm{\mu}$ i~macierzą kowariancji $\bm{\Sigma}$. Każda macierz kowariancji jest symetryczna i~dodatnio półokreślona; w~metodzie HET jest dodatnio określona
-dzięki $\bm{d} > \bm{0}$ (podrozdział~\ref{sec:het-kowariancja}). Na przekątnej zawiera wariancje
+(podrozdział~\ref{sec:het-kowariancja}). Na przekątnej zawiera wariancje
 poszczególnych współrzędnych, $\Sigma_{kk} = \mathrm{Var}(u_k)$, a~poza nią kowariancje
 $\Sigma_{ij} = \mathrm{Cov}(u_i, u_j)$. Ponieważ kowariancje zależą od skali zmiennych, do interpretacji
 używa się współczynników korelacji
@@ -205,21 +184,6 @@ $\bm{u}$ bezpośrednio z~$\N(\bm{\mu}, \bm{\Sigma})$, losuje się szum $\bm{\var
 niezależny od parametrów i~wyznacza $\bm{u}$ wzorem~\eqref{eq:affine}. Losowość jest wtedy ,,odsunięta'' od
 parametrów, a~$\bm{u}$ jest różniczkowalną funkcją $\bm{\mu}$ i~$\bm{A}$, więc gradient można obliczyć
 zwykłą propagacją wsteczną.
-
-\subsection{Stabilne obliczanie logarytmu sumy wykładników}
-
-Prawdopodobieństwa obliczane przez sieć przetwarza się w~dziedzinie logarytmów, ponieważ bardzo małe
-wartości nie mieszczą się w~zakresie liczb zmiennoprzecinkowych. Logarytm średniej z~$S$ prawdopodobieństw
-softmax oblicza się stabilnie ze wzoru
-\begin{equation}
-  \log \frac{1}{S} \sum_{s=1}^{S} \softmax(\bm{u}_s)_k
-  = \logsumexp_{s}\bigl(\log \softmax(\bm{u}_s)_k\bigr) - \log S ,
-  \label{eq:log-mean-softmax}
-\end{equation}
-gdzie $\logsumexp_s(a_s) = \log \sum_s e^{a_s}$ oblicza się, odejmując przed potęgowaniem największy
-składnik, co eliminuje przepełnienie, a~$\log\softmax(\bm{u})_k = u_k - \logsumexp_j(u_j)$.
-Wzór~\eqref{eq:log-mean-softmax} jest stosowany w~implementacji funkcji straty HET
-(rozdział~\ref{ch:implementacja}).
 
 \subsection{Ocena wskazywania błędnych etykiet}
 

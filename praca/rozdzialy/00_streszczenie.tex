@@ -30,25 +30,24 @@ neuronowe, kalibracja
 \chapter*{Abstract}
 \thispagestyle{plain}
 
-Labels of large image datasets contain errors that are not random: they usually concern similar classes and
-difficult images. This thesis implements the heteroscedastic output layer HET proposed by Collier et al.\
-(2021), which models label noise as a Gaussian perturbation of class scores with an input-dependent
-covariance matrix, and evaluates it at a small scale. The method is compared with cross-entropy, label
-smoothing and a variant without correlations between classes on MNIST with synthetic noise of known
-structure, on ANIMAL-10N with real human label noise, and on camera-trap images labelled by an automatic
-model and corrected by experts.
+Labels of large image datasets contain errors that are not random: they concern similar classes and
+images taken in difficult conditions. This thesis implements the heteroscedastic output layer HET proposed by
+Collier et al.\ (2021), which models label noise as a Gaussian perturbation of class scores with an
+input-dependent covariance matrix. The method is compared with cross-entropy, label smoothing and its variant
+without correlations between classes on MNIST with synthetic noise of known structure, on ANIMAL-10N with
+synthetic and real human label noise, and on camera-trap images labelled by an automatic model and corrected
+by domain experts.
 
-HET discovers the pairs of confused classes on its own and finds no pairs under symmetric noise. At high
+HET finds the pairs of confused classes and indicates none under symmetric noise. At high
 noise levels it improves accuracy over cross-entropy on MNIST (by 10.5 percentage points with a 45\% flip
 rate within class pairs), but at the best-validation checkpoint it does not significantly outperform label
-smoothing, and on ANIMAL-10N with added noise only the HET variant without correlations (among the heteroscedastic methods) was significantly
-better than cross-entropy. The advantage over plain regularisation is visible on MNIST with pairwise noise in
+smoothing, and on ANIMAL-10N with added noise, among the heteroscedastic methods, only its variant without correlations
+was significantly better than cross-entropy. The advantage over plain regularisation is visible on MNIST with pairwise noise in
 the last training epoch, mainly for the full HET model, which memorises the fewest noisy labels, and in the
 detection of mislabelled examples. The correlations themselves improve accuracy to a practically relevant degree only in the
 last epoch on MNIST (0.5--3.2 percentage points); at the best-validation checkpoint and on ANIMAL-10N they
-bring practically no improvement. In the original paper their contribution amounted to 0.6 percentage points
-(an error reduction of about 3\%) and was statistically significant; a contribution of similar relative size
-cannot be reliably detected with three runs. On the camera-trap images the differences between the methods
+had practically no effect on accuracy. In the original paper their contribution amounted to 0.6 percentage points
+(an error reduction of about 3\%) and was statistically significant. On the camera-trap images the differences between the methods
 were small. Predictions based on the mean class scores alone, without sampling the noise, are much better
 calibrated than the Monte Carlo mean when the noise has a clear pairwise structure.
 

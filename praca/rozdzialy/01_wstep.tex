@@ -72,7 +72,7 @@ Postawiono następujące pytania badawcze:
 Zakres pracy obejmuje:
 \begin{itemize}
   \item własną implementację warstwy HET w~bibliotece PyTorch wraz z~testami;
-  \item porównanie z~trzema metodami odniesienia: standardową entropią krzyżową, wygładzaniem etykiet
+  \item porównanie z~trzema metodami odniesienia: standardową entropią krzyżową (CE), wygładzaniem etykiet
         oraz wariantem HET bez korelacji, z~diagonalną macierzą kowariancji (HET"=diag), który pozwala wyizolować
         wkład samych korelacji;
   \item eksperyment kontrolowany na zbiorze MNIST (nazwa od Modified National Institute of Standards and
@@ -105,7 +105,7 @@ uczoną na zbiorze ImageNet.
 \section{Układ pracy}
 \label{sec:uklad}
 
-Rozdział~\ref{ch:podstawy} wprowadza podstawy teoretyczne: oznaczenia, rodzaje niepewności i~szumu, zapamiętywanie błędnych etykiet oraz wykorzystane narzędzia
+Rozdział~\ref{ch:podstawy} przedstawia wymagane zagadnienia teoretyczne: rodzaje niepewności i~szumu, zapamiętywanie błędnych etykiet oraz wykorzystane narzędzia
 matematyczne. Rozdział~\ref{ch:metody} przedstawia przegląd metod
 uczenia z~błędnymi etykietami według podziału zaproponowanego przez Songa i~in.~\cite{song2023}
 i~umieszcza na tym tle modele heteroskedastyczne. Rozdział~\ref{ch:het} szczegółowo opisuje metodę HET,
